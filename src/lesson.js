@@ -32,17 +32,29 @@ function buildLesson(L) {
   const u = L.u ? unitOf(L.u) : null; const q = [];
   const sp = micOK();
   if (L.k === "w1" || L.k === "w2") {
-    const half = Math.ceil(u.V.length / 2); const A = L.k === "w1" ? u.V.slice(0, half) : u.V.slice(half); const all = u.V;
-    const intro = A.slice(0, L.k === "w1" ? 4 : 3);
+    const t = Math.ceil(u.V.length / 3); const A = L.k === "w1" ? u.V.slice(0, t) : u.V.slice(t, 2 * t); const all = u.V;
+    const intro = A.slice(0, L.k === "w1" ? 5 : 4);
     intro.forEach(v => { q.push(vEx("intro", v)); q.push(vEx(L.k === "w1" ? "mc_en" : "mc_de", v)); });
     const rest = [];
+    cyc(A.slice(intro.length), 3).forEach(v => rest.push(vEx("mc_en", v)));
     cyc(A, 2).forEach(v => rest.push(vEx("listen_pick", v)));
     cyc(A, 2).forEach(v => rest.push(vEx(L.k === "w1" ? "mc_de" : "type_de", v)));
     const nouns = A.filter(v => v.art); cyc(nouns, Math.min(2, nouns.length)).forEach(v => rest.push(vEx("gender", v)));
-    rest.push(ex("match", { items: pick(L.k === "w1" ? A : all, 5) }));
+    rest.push(ex("match", { items: pick(A.length >= 5 ? A : all, 5) }));
     if (L.k === "w1") cyc(A, 1).forEach(v => rest.push(vEx("type_de", v)));
     else { u.X.slice(0, 3).forEach(s => rest.push(sEx("build", s, 1))); rest.push(sEx("build_en", u.X[3], 2)); }
     q.push(...shuffle(rest));
+  } else if (L.k === "rw") {
+    const t = Math.ceil(u.V.length / 3); const C = u.V.slice(2 * t);
+    C.slice(0, 3).forEach(v => { q.push(vEx("intro", v)); q.push(vEx("mc_en", v)); });
+    const rest = [];
+    cyc(C, 2).forEach(v => rest.push(vEx("listen_pick", v)));
+    cyc(C, 2).forEach(v => rest.push(vEx("type_de", v)));
+    if (C.length >= 5) rest.push(ex("match", { items: pick(C, 5) }));
+    q.push(...shuffle(rest));
+    if (u.R) q.push(ex("read", { R: u.R }));
+    if (u.W) q.push(ex("write", { W: u.W }));
+    return q;
   } else if (L.k === "gr") {
     const cs = shuffle(u.C);
     cs.slice(0, 6).forEach(c => q.push(cEx("cloze_mc", c)));
@@ -66,13 +78,15 @@ function buildLesson(L) {
     shuffle(u.X).slice(0, 2).forEach(s => q.push(sEx("listen_type", s)));
     const nouns = u.V.filter(v => v.art); if (nouns.length) q.push(vEx("gender", pick(nouns, 1)[0])); else q.push(vEx("mc_de", pick(u.V, 1)[0]));
     if (u.VB.length) q.push(vbEx(pick(u.VB, 1)[0])); else q.push(vEx("mc_en", pick(u.V, 1)[0]));
-    return shuffle(q);
+    const sh = shuffle(q); if (u.R) sh.push(ex("read", { R: u.R })); return sh;
   } else if (L.k === "exam") {
     const us = UNITS.filter(x => x.lvl === L.lvl);
     const C = us.flatMap(x => x.C), X = us.flatMap(x => x.X), V = us.flatMap(x => x.V);
     pick(C, 11).forEach((c, i) => q.push(cEx(i < 6 ? "cloze_type" : "cloze_mc", c)));
     pick(X, 8).forEach((s, i) => q.push(sEx(i < 5 ? "build" : "listen_type", s, 3)));
     pick(V, 6).forEach((v, i) => q.push(vEx(i < 4 ? "type_de" : "mc_en", v, V)));
+    us.filter(x => x.R).sort(() => Math.random() - .5).slice(0, 3).forEach(x => q.push(ex("read", { R: x.R })));
+    us.filter(x => x.VB.length).sort(() => Math.random() - .5).slice(0, 2).forEach(x => q.push(vbEx(pick(x.VB, 1)[0])));
     return shuffle(q);
   }
   return q;
@@ -88,6 +102,15 @@ function buildPractice(mode) {
     if (mode === "review" && q.length < 10) { const have = new Set(ks); shuffle([...P.vocab, ...P.sents, ...P.cloze]).filter(it => !have.has(it.key)).slice(0, 10 - q.length).forEach(it => q.push(mixFor(it))); }
   } else if (mode === "listen") { cyc(P.sents, 6).forEach(s => q.push(sEx("listen_type", s))); cyc(P.vocab, 4).forEach(v => q.push(vEx("listen_pick", v, P.vocab))); }
   else if (mode === "speak") cyc(P.sents, 8).forEach(s => q.push(sEx("speak", s)));
+  else if (mode === "words") {
+    const fresh = P.vocab.filter(v => !S.srs[v.key]).slice(0, 6), weak = P.vocab.filter(v => S.srs[v.key]).sort((a, b) => S.srs[a.key].s - S.srs[b.key].s).slice(0, 6);
+    fresh.forEach(v => { q.push(vEx("intro", v)); q.push(vEx("mc_en", v, P.vocab)); });
+    weak.forEach(v => q.push(vEx(pick(["mc_de", "type_de", "listen_pick"], 1)[0], v, P.vocab)));
+    if (fresh.length >= 5) q.push(ex("match", { items: fresh.slice(0, 5) }));
+    return q;
+  }
+  else if (mode === "read") P.us.filter(u => u.R).sort(() => Math.random() - .5).slice(0, 3).forEach(u => q.push(ex("read", { R: u.R })));
+  else if (mode === "write") { const us = P.us.filter(u => u.W); q.push(ex("write", { W: pick(us, 1)[0].W })); }
   else if (mode === "verbs") { const vb = uniq(P.us.flatMap(u => u.VB)); cyc(vb.length ? vb : ["sein", "haben"], 4).forEach(n => q.push(vbEx(n))); }
   else if (mode === "gender") cyc(P.vocab.filter(v => v.art), 12).forEach(v => q.push(vEx("gender", v)));
   else if (mode === "grammar") cyc(P.cloze, 10).forEach((c, i) => q.push(cEx(i % 3 ? "cloze_mc" : "cloze_type", c)));
@@ -156,13 +179,13 @@ function doCheck(forced) {
   const foot = $("#lft");
   if (r.ok) {
     LS.correct++; LS.combo++; LS.comboMax = Math.max(LS.comboMax, LS.combo); S.st.correct++; sfx("ok");
-    if (/listen/.test(E.t)) S.st.listened++; if (E.t === "speak") S.st.spoken++;
+    if (/listen/.test(E.t)) S.st.listened++; if (E.t === "speak") S.st.spoken++; if (E.t === "read") S.st.reads++; if (E.t === "write") S.st.writes++;
     (E.keys || [E.key]).forEach(k => srsMark(k, true)); LS.done++;
   } else {
     LS.wrong++; LS.combo = 0; sfx("bad");
     (r.badKeys || [E.key]).forEach(k => { srsMark(k, false); LS.miss.push(k); });
     if (LS.mode === "lesson" && !r.noPenalty) loseHeart();
-    if ((LS.mode === "lesson" || LS.mode === "practice") && !LS.retried.has(LS.i)) { LS.retried.add(LS.q.length); LS.q.push(rebuild(E)); }
+    if ((LS.mode === "lesson" || LS.mode === "practice") && !LS.retried.has(LS.i) && E.t !== "write" && E.t !== "read") { LS.retried.add(LS.q.length); LS.q.push(rebuild(E)); }
     else LS.done++;
   }
   S.st.comboMax = Math.max(S.st.comboMax, LS.comboMax); hud();
@@ -185,6 +208,7 @@ function next() {
 }
 document.addEventListener("keydown", (e) => {
   if (!LS || $("#lesson").hidden || !$("#modal").hidden) return;
+  if (e.key === "Enter" && e.target.tagName === "TEXTAREA") return;
   if (e.key === "Enter") { const c = $("#cont"); if (c) { e.preventDefault(); c.click(); return; } const k = $("#chk"); if (k && !k.disabled && k.style.display !== "none" && !e.target.closest(".tile2,.opt")) { e.preventDefault(); k.click(); } }
   if (/^[1-4]$/.test(e.key) && e.target.tagName !== "INPUT") { const o = $$("#exin .opts .opt")[+e.key - 1]; if (o && !$("#cont")) o.click(); }
 });

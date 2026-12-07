@@ -113,3 +113,21 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;hei
 .achpop{display:flex;gap:12px;align-items:center}
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
 .medal{display:grid;place-items:center;flex:none}
+.rtext{background:#fff;border-radius:24px;padding:18px 20px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:18px}
+.rtext .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.rtext h2{font-size:20px;color:var(--pri)}
+.rtext p{margin:0;font-size:17px;line-height:1.65;font-weight:600}
+.rq{margin-bottom:14px}.rq p{margin:0 0 8px;font-weight:800}
+.ropts{display:grid;gap:8px}.ropts .opt{min-height:52px;font-size:15.5px;padding:10px 16px}
+.wprompt{background:#fff;border-radius:24px;padding:16px 20px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:14px}
+.wprompt p{margin:0 0 8px;font-size:17px;font-weight:800}
+.wpts{margin:0;padding-left:20px;color:var(--mut);font-size:14.5px}
+.wta{resize:vertical;min-height:170px;line-height:1.5;font-size:17px}
+.wbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wbar span{font-weight:800;color:var(--mut);font-size:14px;margin-top:12px}.wbar span.okc{color:var(--ok)}
+.wcheck{display:grid;gap:6px;margin:14px 0;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--sh2)}
+.wcheck div{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14.5px}.wcheck .g{color:var(--ok)}.wcheck .b{color:var(--bad)}
+.wcheck svg{width:18px;height:18px;stroke-width:3}
+.model{background:#f4f0ff;border-radius:20px;padding:12px 16px;margin-bottom:10px}
+.model summary{font-weight:900;color:var(--pri);cursor:pointer}
+.model p{margin:8px 0;font-weight:700;line-height:1.6}

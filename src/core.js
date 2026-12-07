@@ -41,7 +41,7 @@ const ICON = {
   pen: "M4 20h4L19 9l-4-4L4 16z",
 };
 const art = (n, cls = "", alt = "") => `<img class="${cls}" src="assets/${n}.webp" alt="${alt}" draggable="false">`;
-const ACHIMG = { first: "medal", perfect: "star", streak3: "fire", streak7: "calendar", streak30: "trophyb", words50: "book", words200: "bookhex", combo10: "potion", speak10: "heart", listen25: "headphones", unit1: "crownhex", review10: "target", xp1000: "gift", a1: "trophy", a2: "mounthex" };
+const ACHIMG = { words600: "flagp", reader: "castle", writer: "flower", first: "medal", perfect: "star", streak3: "fire", streak7: "calendar", streak30: "trophyb", words50: "book", words200: "bookhex", combo10: "potion", speak10: "heart", listen25: "headphones", unit1: "crownhex", review10: "target", xp1000: "gift", a1: "trophy", a2: "mounthex" };
 const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const icf = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="${ICON[n]}"/></svg>`;
 const LOGO = `<img class="logo" src="assets/idle.webp" alt="">`;
@@ -49,36 +49,49 @@ const LOGO = `<img class="logo" src="assets/idle.webp" alt="">`;
 /* ================= course data ================= */
 const LV = { A1: { c: "var(--a1)", hex: "#8b6cf0", hex2: "#a990ff", name: "Line A1", desc: "Beginner · survive everyday situations" }, A2: { c: "var(--a2)", hex: "#f07fad", hex2: "#ffb0cf", name: "Line A2", desc: "Elementary · talk about your life, past and plans" } };
 const VOCAB = [], SENTS = [], CLOZE = [];
-const lines = (s) => s.split("\n").map(x => x.trim()).filter(Boolean);
+const lines = (s) => (s || "").split("\n").map(x => x.trim()).filter(Boolean);
+/* merge the extra content and put stations in teaching order */
+for (const u of UNITS) { const m = (typeof MORE !== "undefined" && MORE[u.id]) || {}; if (m.v) u.v += "\n" + m.v; if (m.gx) u.g += "\n" + m.gx; if (m.cx) u.c += "\n" + m.cx; u.r = u.r || m.r; u.w = u.w || m.w; }
+const ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 23, 10, 24, 11, 25, 12, 13, 14, 26, 15, 16, 17, 27, 18, 19, 28, 20, 21, 22];
+UNITS.sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id));
+UNITS.forEach((u, i) => u.n = i + 1);
+const PLURAL_ONLY = /^die (Schweiz|Türkei|USA|Haare|Augen|Eltern|Geschwister|Großeltern|Schmerzen|Berge|Leute|Nebenkosten|Unterlagen|Öffnungszeiten|Einwohner|Nachrichten|Nudeln)$/;
+const SEEN_DE = new Set();
 for (const u of UNITS) {
-  u.V = lines(u.v).map(l => { const [de, en] = l.split("|"); const o = { de, en, u: u.id, lvl: u.lvl, key: "v:" + de }; const m = de.match(/^(der|die|das) (.+)$/); if (m && !/^(die (Schweiz|Haare|Augen|Eltern|Geschwister|Schmerzen|Berge))$/.test(de)) { o.art = m[1]; o.noun = m[2]; } VOCAB.push(o); return o; });
+  u.V = lines(u.v).map(l => { const [de, en] = l.split("|"); if (SEEN_DE.has(de)) return null; SEEN_DE.add(de); const o = { de, en, u: u.id, lvl: u.lvl, key: "v:" + de }; const m = de.match(/^(der|die|das) (.+)$/); if (m && !PLURAL_ONLY.test(de)) { o.art = m[1]; o.noun = m[2]; } VOCAB.push(o); return o; }).filter(Boolean);
   u.X = lines(u.x).map(l => { const [de, en] = l.split("|"); const o = { de, en, u: u.id, lvl: u.lvl, key: "s:" + de }; SENTS.push(o); return o; });
   u.C = lines(u.c).map(l => { const [q, a, o] = l.split("|"); const it = { q, a, o: o.split(","), u: u.id, key: "c:" + q }; CLOZE.push(it); return it; });
   const dl = lines(u.d);
   u.D = { lines: dl.filter(l => /^[AB]:/.test(l)).map(l => ({ s: l[0], t: l.slice(2).trim() })), qs: dl.filter(l => l.startsWith("Q:")).map(l => { const [t, a] = l.slice(2).trim().split("|"); return { t, a: a === "T" }; }) };
   u.VB = u.vb ? u.vb.split(",").filter(v => VERBS[v]) : [];
+  if (u.r) { const rl = lines(u.r); u.R = { title: rl[0], text: rl.slice(1).filter(l => !l.startsWith("Q:")).join(" "), qs: rl.filter(l => l.startsWith("Q:")).map(l => { const [q, a, ...w] = l.slice(2).trim().split("|"); return { q, a, opts: [a, ...w] }; }), u: u.id }; }
+  if (u.w) { const wl = lines(u.w); u.W = { prompt: wl[0], min: +((wl.find(l => l.startsWith("min:")) || "min: 20").slice(4)), points: wl.filter(l => l.startsWith("- ")).map(l => { const i = l.indexOf(":"); return { label: l.slice(2, i).trim(), kws: l.slice(i + 1).split("/").map(s => s.replace(/^\s+/, "")).filter(Boolean) }; }), model: (wl.find(l => l.startsWith("model:")) || "").slice(6).trim(), u: u.id }; u.W.min = Math.min(u.W.min, u.W.model.split(/\s+/).length - 2); }
 }
 const ITEM = {}; [...VOCAB, ...SENTS, ...CLOZE].forEach(it => ITEM[it.key] = it);
 const LESSON_KINDS = [
-  { k: "w1", t: "New words", s: "Meet the first words of this unit" },
+  { k: "w1", t: "New words", s: "Meet the first words of this station" },
   { k: "w2", t: "Words & sentences", s: "More words, first sentences" },
   { k: "gr", t: "Grammar", s: "Read the guide, then drill it" },
   { k: "hs", t: "Listen & speak", s: "Dictation, speaking, a dialogue" },
+  { k: "rw", t: "Read & write", s: "A real text, then your own writing" },
   { k: "boss", t: "Unit test", s: "Pass with 80% to open the next station" },
 ];
+const NK = LESSON_KINDS.length;
 const SEQ = [];
-for (const u of UNITS) {
+UNITS.forEach((u, idx) => {
   LESSON_KINDS.forEach((L, i) => SEQ.push({ id: u.id + "-" + (L.k === "boss" ? "b" : i + 1), u: u.id, lvl: u.lvl, ...L }));
-  if (u.id === 12) SEQ.push({ id: "A1x", lvl: "A1", k: "exam", t: "A1 final exam", s: "25 questions from all of Line A1" });
-  if (u.id === 22) SEQ.push({ id: "A2x", lvl: "A2", k: "exam", t: "A2 final exam", s: "25 questions from all of Line A2" });
-}
+  const nx = UNITS[idx + 1];
+  if (u.lvl === "A1" && (!nx || nx.lvl !== "A1")) SEQ.push({ id: "A1x", lvl: "A1", k: "exam", t: "A1 final exam", s: "30 questions from all of Line A1" });
+  if (u.lvl === "A2" && !nx) SEQ.push({ id: "A2x", lvl: "A2", k: "exam", t: "A2 final exam", s: "30 questions from all of Line A2" });
+});
 const SEQI = Object.fromEntries(SEQ.map((l, i) => [l.id, i]));
 const unitOf = (id) => UNITS.find(u => u.id === id);
+const FIRST_A2 = UNITS.find(u => u.lvl === "A2").id;
 
 /* ================= state ================= */
 const KEY = "sprachbahn.v1";
 const fresh = () => ({ v: 1, ts: 0, name: "", xp: 0, goal: 30, daily: { d: "", xp: 0 }, streak: 0, best: 0, last: "", hearts: 5, hts: 0, done: {}, srs: {}, hist: {}, ach: {},
-  st: { lessons: 0, correct: 0, answered: 0, spoken: 0, listened: 0, perfect: 0, reviews: 0, comboMax: 0 },
+  st: { lessons: 0, correct: 0, answered: 0, spoken: 0, listened: 0, perfect: 0, reviews: 0, comboMax: 0, reads: 0, writes: 0 },
   set: { voice: "auto", speak: true, sfx: true, relaxed: false, rate: 0.95, theme: "" }, seenGuide: {} });
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
@@ -125,11 +138,11 @@ function unlocked(id) {
   return isDone(SEQ[i - 1].id);
 }
 const current = () => {
-  const from = isDone("A1x") ? SEQI["13-1"] : 0;
+  const from = isDone("A1x") ? SEQI[FIRST_A2 + "-1"] : 0;
   return SEQ.find((l, i) => i >= from && !isDone(l.id) && (i === 0 || isDone(SEQ[i - 1].id))) || SEQ.slice(from).find(l => !isDone(l.id)) || SEQ[SEQ.length - 1];
 };
 const unitProgress = (u) => LESSON_KINDS.filter((L, i) => isDone(u.id + "-" + (L.k === "boss" ? "b" : i + 1))).length;
-const reachedUnits = () => { const c = current(); const lim = c.u || (c.id === "A1x" ? 12 : 22); return UNITS.filter(u => u.id <= lim || isDone("A1x") && u.lvl === "A1"); };
+const reachedUnits = () => { const c = current(); const lim = c.u ? unitOf(c.u).n : (c.id === "A1x" ? UNITS.filter(u => u.lvl === "A1").length : UNITS.length); return UNITS.filter(u => u.n <= lim || isDone("A1x") && u.lvl === "A1"); };
 
 /* ================= achievements ================= */
 const ACH = [
@@ -146,6 +159,9 @@ const ACH = [
   ["unit1", "First station", "Pass your first unit test", "#f6c49b", "crown", () => UNITS.some(u => isDone(u.id + "-b"))],
   ["review10", "Keeps it fresh", "Complete 10 practice sessions", "#f2c14e", "refresh", () => S.st.reviews >= 10],
   ["xp1000", "Power commuter", "Earn 1,000 XP", "#f4a261", "bolt", () => S.xp >= 1000],
+  ["words600", "Word wizard", "Learn 600 words", "#f2c14e", "words", () => learnedWords() >= 600],
+  ["reader", "Bookworm", "Answer 10 reading texts correctly", "#f4a261", "book", () => S.st.reads >= 10],
+  ["writer", "Pen pal", "Complete 5 writing tasks", "#e8704f", "pen", () => S.st.writes >= 5],
   ["a1", "A1 certified", "Pass the A1 final exam", "#e8704f", "trophy", () => isDone("A1x")],
   ["a2", "A2 certified", "Pass the A2 final exam", "#f6c49b", "trophy", () => isDone("A2x")],
 ];

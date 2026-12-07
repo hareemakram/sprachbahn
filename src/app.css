@@ -13,7 +13,7 @@ body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#ffe9f4 0,trans
 h1,h2,h3{font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pri2);outline-offset:3px;border-radius:16px}
-input{font:inherit;font-size:16px;color:inherit}
+input,textarea{font:inherit;font-size:16px;color:inherit}
 img{display:block;max-width:100%}
 svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

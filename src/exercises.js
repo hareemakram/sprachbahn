@@ -150,3 +150,40 @@ const RENDER = {
     };
   },
 };
+
+/* ---- reading and writing ---- */
+const foldW = (s) => " " + s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/\s+/g, " ");
+function judgeWrite(text, W) {
+  const f = foldW(text); const words = text.trim().split(/\s+/).filter(w => /[a-zäöüß]/i.test(w)).length;
+  const res = W.points.map(p => ({ label: p.label, ok: p.kws.some(k => f.includes(foldW(k).slice(1))) }));
+  const miss = res.filter(r => !r.ok).length;
+  return { words, res, ok: words >= W.min && miss <= (W.points.length > 3 ? 1 : 0) };
+}
+RENDER.read = function (el, E, api) {
+  const R = E.R; const ans = {};
+  E.order = E.order || R.qs.map(q => shuffle(q.opts));
+  el.innerHTML = kick("READ THE TEXT") + `<article class="rtext"><div class="rhead"><h2>${esc(R.title)}</h2><button class="spk" data-say="${esc(R.text)}" aria-label="Listen to the text">${ic("spk")}</button></div><p>${esc(R.text)}</p></article>` +
+    R.qs.map((q, i) => `<div class="rq"><p><b>${i + 1}.</b> ${esc(q.q)}</p><div class="ropts" data-q="${i}">${E.order[i].map(o => `<button class="opt" aria-pressed="false" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`).join("");
+  el.querySelectorAll(".ropts").forEach(g => g.onclick = (ev) => { const b = ev.target.closest(".opt"); if (!b || $("#cont")) return; g.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); ans[g.dataset.q] = b.dataset.v; sfx("tap"); api.setReady(Object.keys(ans).length === R.qs.length); });
+  api.check = () => {
+    let good = 0;
+    el.querySelectorAll(".ropts").forEach(g => { const q = R.qs[+g.dataset.q]; g.querySelectorAll(".opt").forEach(b => { if (b.dataset.v === q.a) b.classList.add("right"); else if (b.dataset.v === ans[g.dataset.q]) b.classList.add("wrong"); }); if (ans[g.dataset.q] === q.a) good++; });
+    return { ok: good === R.qs.length, sol: good === R.qs.length ? "" : `${good} of ${R.qs.length} right. The correct answers are marked in green.` };
+  };
+};
+RENDER.write = function (el, E, api) {
+  const W = E.W;
+  el.innerHTML = kick("WRITE IN GERMAN") + `<div class="wprompt"><p>${esc(W.prompt)}</p><ul class="wpts">${W.points.map(p => `<li>${esc(p.label)}</li>`).join("")}</ul></div>
+  <label class="sr" for="wtxt">Your text</label><textarea id="wtxt" class="inp wta" rows="7" placeholder="Schreib hier… (at least ${W.min} words)" spellcheck="false"></textarea>
+  <div class="wbar"><span id="wcount">0 / ${W.min} words</span>${umlauts}</div><div id="wres"></div>`;
+  const ta = $("#wtxt", el), cnt = $("#wcount", el);
+  bindUml(el, ta);
+  ta.oninput = () => { const n = ta.value.trim().split(/\s+/).filter(w => /[a-zäöüß]/i.test(w)).length; cnt.textContent = `${n} / ${W.min} words`; cnt.classList.toggle("okc", n >= W.min); api.setReady(n >= Math.min(8, W.min)); };
+  setTimeout(() => ta.focus(), 60);
+  api.check = () => {
+    const r = judgeWrite(ta.value, W); ta.disabled = true;
+    $("#wres", el).innerHTML = `<div class="wcheck">${r.res.map(x => `<div class="${x.ok ? "g" : "b"}">${ic(x.ok ? "check" : "x")} ${esc(x.label)}</div>`).join("")}<div class="${r.words >= W.min ? "g" : "b"}">${ic(r.words >= W.min ? "check" : "x")} At least ${W.min} words (you wrote ${r.words})</div></div>
+    <details class="model" open><summary>Model answer</summary><p>${esc(W.model)}</p><button class="spk" data-say="${esc(W.model)}" aria-label="Listen to the model answer">${ic("spk")}</button></details>`;
+    return { ok: r.ok, noPenalty: true, extra: r.ok ? "Your text covers the task. Compare it with the model answer below." : "Check the red points below and compare with the model answer.", sol: "" };
+  };
+};

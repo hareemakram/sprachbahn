@@ -52,18 +52,18 @@ const starsFor = (best) => best >= 100 ? 3 : best >= 85 ? 2 : 1;
 function viewLearn() {
   const c = current(), u = c.u ? unitOf(c.u) : null;
   const goalP = Math.min(100, S.daily.xp / S.goal * 100);
-  const nu = u ? unitOf(u.id + 1) : null;
+  const nu = u ? UNITS[u.n] : null;
   const hr = new Date().getHours(), greet = hr < 11 ? "Guten Morgen" : hr < 18 ? "Hallo" : "Guten Abend";
   const L = level(), a = lvlXP(L), b = lvlXP(L + 1);
   const mood = S.last === today() ? `${S.streak}-day streak. Toll gemacht! Keep going?` : S.streak ? `Keep your ${S.streak}-day streak alive today!` : "Ready for a new German lesson?";
   let h = `<div class="topline"><div class="lvpill">${art("idle")}<div><b>Lv. ${L}</b><div class="bar"><i style="width:${(S.xp - a) / (b - a) * 100}%"></i></div><small>${S.xp - a} / ${b - a} XP</small></div></div><div class="rb"><button class="rbtn" data-view="words" aria-label="Search words">${ic("search")}</button><button class="rbtn" data-view="profile" aria-label="Profile and settings">${ic("profile")}</button></div></div>
   <section class="hello"><div><h1>${greet}${S.name ? `, <span>${esc(S.name)}</span>` : ""}!</h1><p>${mood}</p></div>${art("castle", "castle")}${art("star", "spark", "")}${art("flag", "mascot")}</section>
   <section class="rings" aria-label="Your progress">${ringSVG(lvlPct("A1"), "#8b6cf0", "book", "Line A1")}${ringSVG(lvlPct("A2"), "#ffc53d", "star", "Line A2")}${ringSVG(goalP, "#f58fb7", "fire", "Today")}</section>
-  <h2 class="h2">${S.xp ? "Weiterlernen" : "Start here"} <small>${u ? `Station ${u.id} of ${UNITS.length}` : c.lvl}</small></h2>
+  <h2 class="h2">${S.xp ? "Weiterlernen" : "Start here"} <small>${u ? `Station ${u.n} of ${UNITS.length}` : c.lvl}</small></h2>
   <div class="stack">${nu ? `<div class="peek"><span>Up next · ${esc(nu.t)}</span>${art("gift")}</div>` : `<div class="peek"><span>Practice · keep it fresh</span>${art("gift")}</div>`}
-  <article class="feature"><div><div class="kick">${u ? `Station ${u.id} · ${u.lvl}` : c.lvl}</div><h3>${u ? esc(u.t) : esc(c.t)}</h3><p>${u ? `${esc(c.t)} · ${esc(u.s)}` : esc(c.s)}</p>
-  ${u ? `<div class="prog"><div class="bar"><i style="width:${unitProgress(u) / 5 * 100}%"></i></div>${unitProgress(u)} / 5</div>` : ""}</div>
-  ${art(c.k === "gr" ? "read" : c.k === "hs" ? "love" : c.k === "boss" || c.k === "exam" ? "sport" : "cheer", "mascot")}
+  <article class="feature"><div><div class="kick">${u ? `Station ${u.n} · ${u.lvl}` : c.lvl}</div><h3>${u ? esc(u.t) : esc(c.t)}</h3><p>${u ? `${esc(c.t)} · ${esc(u.s)}` : esc(c.s)}</p>
+  ${u ? `<div class="prog"><div class="bar"><i style="width:${unitProgress(u) / NK * 100}%"></i></div>${unitProgress(u)} / ${NK}</div>` : ""}</div>
+  ${art(c.k === "gr" || c.k === "rw" ? "read" : c.k === "hs" ? "love" : c.k === "boss" || c.k === "exam" ? "sport" : "cheer", "mascot")}
   <button class="btn wide" data-start="${c.id}">${S.done[c.id] ? "Practise again" : S.xp ? "Weiterlernen" : "Start learning"} ${arrow}</button></article></div>
   ${u ? `<div class="metas"><span class="chip">${art("book")}${u.V.length} words</span><span class="chip">${art("calendar")}~10 min</span>${u ? `<button class="chip" data-guide="${u.id}">${art("bookhex")}Guide</button>` : ""}<button class="rbtn" data-view="practice" aria-label="Practice">${ic("practice")}</button></div>` : ""}
   <h2 class="h2" style="margin-top:34px">Dein Lernpfad</h2>`;
@@ -73,11 +73,11 @@ function viewLearn() {
     if (lvKey === "A2" && !isDone("A1x")) h += `<p class="skip muted">Already know A1? <button data-start="A1x">Take the A1 exam</button> to open Line A2 straight away.</p>`;
     for (const x of us) {
       const firstId = x.id + "-1", open = unlocked(firstId), prog = unitProgress(x);
-      h += `<section class="unit" style="--lc:${LL.hex}"><div class="sign ${open ? "" : "locked"}"><span class="num" style="background:linear-gradient(180deg,${LL.hex2},${LL.hex})">${x.id}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.s)} · ${prog}/5</p></div><button class="gbtn" data-guide="${x.id}" aria-label="Grammar guide for ${esc(x.t)}">${art("book")}<span>Guide</span></button></div><div class="stops">`;
+      h += `<section class="unit" style="--lc:${LL.hex}"><div class="sign ${open ? "" : "locked"}"><span class="num" style="background:linear-gradient(180deg,${LL.hex2},${LL.hex})">${x.n}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.s)} · ${prog}/${NK}</p></div><button class="gbtn" data-guide="${x.id}" aria-label="Grammar guide for ${esc(x.t)}">${art("book")}<span>Guide</span></button></div><div class="stops">`;
       LESSON_KINDS.forEach((K, i) => {
         const id = x.id + "-" + (K.k === "boss" ? "b" : i + 1), dn = isDone(id), op = unlocked(id), cur = c.id === id;
         const cls = ["node", K.k === "boss" ? "boss" : "", dn ? "done" : "", cur ? "cur" : "", op ? "" : "lock"].join(" ");
-        const inner = K.k === "boss" ? art(dn ? "trophyb" : "medal") : dn ? ic("check") : !op ? ic("lock") : ic(K.k === "hs" ? "mic" : K.k === "gr" ? "book" : "star");
+        const inner = K.k === "boss" ? art(dn ? "trophyb" : "medal") : dn ? ic("check") : !op ? ic("lock") : ic(K.k === "hs" ? "mic" : K.k === "gr" ? "book" : K.k === "rw" ? "pen" : "star");
         const side = i % 2 ? "l" : "r"; const best = S.done[id] && S.done[id].best;
         const stars = dn && K.k !== "boss" ? `<span class="stars">${[1, 2, 3].map(n => art("star", n <= starsFor(best) ? "" : "no")).join("")}</span>` : "";
         h += `<div class="stop ${op ? "" : "off"}"><button class="${cls}" data-node="${id}" aria-label="${esc(K.t)}${op ? "" : " (locked)"}">${cur ? `<span class="here">${S.xp ? "WEITER" : "START"}</span>` : ""}${inner}${stars}</button><div class="lbl ${side}">${esc(K.t)}<small>${esc(K.s)}${best != null && dn ? ` · best ${best}%` : ""}</small></div>${cur ? art(i % 2 ? "wave" : "excited", "buddy " + (i % 2 ? "r" : "l")) : ""}</div>`;
@@ -85,7 +85,7 @@ function viewLearn() {
       h += `</div></section>`;
     }
     const ex = lvKey + "x", exDone = isDone(ex);
-    h += `<section class="exam" style="--lc:${LL.hex}"><span class="badge ${exDone ? "" : "no"}">${art(lvKey === "A1" ? "trophy" : "crownhex")}</span><div><h3>${lvKey} final exam${exDone ? " · passed" : ""}</h3><p>25 mixed questions across all of ${LL.name}. Score 75% to earn your ${lvKey} badge${lvKey === "A1" ? " and open Line A2" : ""}.${S.done[ex] ? ` Best: ${S.done[ex].best}%` : ""}</p><button class="btn ${exDone ? "ghost" : ""}" data-start="${ex}">${exDone ? "Retake exam" : "Take the exam"} ${arrow}</button></div></section>`;
+    h += `<section class="exam" style="--lc:${LL.hex}"><span class="badge ${exDone ? "" : "no"}">${art(lvKey === "A1" ? "trophy" : "crownhex")}</span><div><h3>${lvKey} final exam${exDone ? " · passed" : ""}</h3><p>30 mixed questions across all of ${LL.name}, including reading. Score 75% to earn your ${lvKey} badge${lvKey === "A1" ? " and open Line A2" : ""}.${S.done[ex] ? ` Best: ${S.done[ex].best}%` : ""}</p><button class="btn ${exDone ? "ghost" : ""}" data-start="${ex}">${exDone ? "Retake exam" : "Take the exam"} ${arrow}</button></div></section>`;
   }
   h += `<p class="note">Sprachbahn covers the core grammar, vocabulary and situations of CEFR levels A1 and A2. Pair it with real German (podcasts, shows, conversations) to go further.</p>`;
   return h;
@@ -94,9 +94,9 @@ function lessonSheet(id) {
   const L = SEQ[SEQI[id]];
   if (!unlocked(id)) { sfx("bad"); toast("Locked. Finish the stop before this one first."); return; }
   const u = L.u ? unitOf(L.u) : null; const d = S.done[id];
-  const info = { w1: "About 12 exercises: word cards, picking, matching and listening.", w2: "About 12 exercises: new words, typing and your first sentences.", gr: "Short drills on this unit's grammar. Read the guide first if it's new.", hs: "Dictation, speaking aloud and a short dialogue.", boss: "15 harder questions. No hints. Score 80% to pass.", exam: "25 questions across the whole level. Score 75% to pass." }[L.k];
-  const pic = { w1: "cheer", w2: "wave", gr: "read", hs: "love", boss: "sport", exam: "sport" }[L.k];
-  modal(`${art(pic, "mpic")}<p class="kicker">${u ? `Station ${u.id} · ${esc(u.t)}` : LV[L.lvl].name}</p><h2>${esc(L.t)}</h2><p class="muted">${info}</p>${d ? `<p class="small">Completed ${d.n}× · best ${d.best}%</p>` : ""}
+  const info = { rw: "New words, a real German text with questions, and a short writing task with instant feedback.", w1: "About 12 exercises: word cards, picking, matching and listening.", w2: "About 12 exercises: new words, typing and your first sentences.", gr: "Short drills on this unit's grammar. Read the guide first if it's new.", hs: "Dictation, speaking aloud and a short dialogue.", boss: "15 harder questions. No hints. Score 80% to pass.", exam: "30 questions across the whole level, including reading texts. Score 75% to pass." }[L.k];
+  const pic = { rw: "read", w1: "cheer", w2: "wave", gr: "read", hs: "love", boss: "sport", exam: "sport" }[L.k];
+  modal(`${art(pic, "mpic")}<p class="kicker">${u ? `Station ${u.n} · ${esc(u.t)}` : LV[L.lvl].name}</p><h2>${esc(L.t)}</h2><p class="muted">${info}</p>${d ? `<p class="small">Completed ${d.n}× · best ${d.best}%</p>` : ""}
   ${!S.set.relaxed && S.hearts === 0 ? `<p class="small" style="color:var(--bad)">You're out of hearts. Practise to win one back, or wait ${nextHeartMin()} min.</p>` : ""}
   <div class="acts">${u ? `<button class="btn ghost" data-guide="${u.id}">${ic("book")} Guide</button>` : ""}<button class="btn" data-start="${id}">${d ? "Practise again" : "Start"} ${arrow}</button></div>`);
 }
@@ -112,12 +112,15 @@ function viewPractice() {
   const P = practicePools();
   const cards = [
     ["review", "Smart review", "Words and sentences you're about to forget, picked by spaced repetition.", "potion", P.due ? `${P.due} due today` : "Nothing due: you'll get a mix"],
+    ["words", "Word trainer", "Learn the words you haven't met yet, then strengthen the weak ones.", "book", `${P.vocab.filter(v => !S.srs[v.key]).length} new words waiting`],
     ["mistakes", "Fix my mistakes", "Only the items you got wrong before, until they stick.", "target", P.weak ? `${P.weak} to fix` : "No mistakes saved yet"],
     ["listen", "Listening drill", "Hear it, then write it or pick it. Trains your ear for real speed.", "headphones", `${P.sents.length} sentences`],
     ["speak", "Speaking drill", "Read sentences aloud and get instant feedback on each word.", "heart", micOK() ? `${P.sents.length} sentences` : "Not available in this browser"],
     ["verbs", "Verb trainer", "Fill in full conjugation tables. The fastest way to stop mixing up endings.", "book", `${uniq(P.us.flatMap(u => u.VB)).length || 1} verbs unlocked`],
     ["gender", "der · die · das", "Rapid-fire noun genders. Colour-coded so they stick.", "flower", `${P.vocab.filter(v => v.art).length} nouns`],
     ["grammar", "Grammar drill", "Fill-in-the-gap questions from every station you've reached.", "bookhex", `${P.cloze.length} questions`],
+    ["read", "Reading", "Short real-life texts (ads, emails, notices) with questions.", "castle", `${P.us.filter(u => u.R).length} texts`],
+    ["write", "Writing", "Write emails and messages. Get instant feedback and a model answer.", "flower", `${P.us.filter(u => u.W).length} tasks`],
     ["blitz", "60-second blitz", "As many quick answers as you can in one minute. Beat your record.", "fire", `Record: ${S.st.blitz || 0}`],
   ];
   return `<div class="pagehead"><div><h1 class="ptitle">Practice</h1><p class="psub">Keep what you've learned. Each finished session earns XP${S.set.relaxed ? "" : " and wins back a heart"}. Practice uses only stations you've reached.</p></div>${art("sport")}</div>
@@ -133,7 +136,7 @@ function wordRows() {
 function wordList() {
   const rows = wordRows();
   const html = rows.slice(0, WF.n).map(v => { const s = (S.srs[v.key] || {}).s || 0; const de = v.art ? `<span class="art-${v.art}">${v.art}</span> ${esc(v.noun)}` : esc(v.de);
-    return `<div class="wrow"><button class="spk" data-say="${esc(v.de)}" aria-label="Play ${esc(v.de)}">${ic("spk")}</button><div class="de">${de}</div><div class="en">${esc(v.en)}</div><div class="meta"><span class="tag">${v.lvl} · Station ${v.u}</span> <span class="dots" title="Strength ${s}/5">${[1, 2, 3, 4, 5].map(i => art("star", s >= i ? "" : "no")).join("")}</span></div></div>`; }).join("");
+    return `<div class="wrow"><button class="spk" data-say="${esc(v.de)}" aria-label="Play ${esc(v.de)}">${ic("spk")}</button><div class="de">${de}</div><div class="en">${esc(v.en)}</div><div class="meta"><span class="tag">${v.lvl} · Station ${unitOf(v.u).n}</span> <span class="dots" title="Strength ${s}/5">${[1, 2, 3, 4, 5].map(i => art("star", s >= i ? "" : "no")).join("")}</span></div></div>`; }).join("");
   return (html ? `<div class="wlist">${html}</div>` : `<div class="panel" style="text-align:center">${art("sleep", "railpic")}<b>No words here yet.</b><p class="muted small" style="margin:4px 0 0">${WF.f === "learned" ? "Finish a lesson and the words you've practised appear here." : WF.f === "weak" ? "No weak words. Nice work!" : "Try another search."}</p></div>`) +
     (rows.length > WF.n ? `<button class="btn ghost wide" style="margin-top:14px" data-more>Show more (${rows.length - WF.n} left)</button>` : "");
 }
@@ -164,13 +167,13 @@ function viewGrammar() {
     S.seenGuide[u.id] = 1; save();
     const nxt = SEQ.find(l => l.u === u.id && l.k === "gr");
     return `<button class="back" data-view="grammar">${ic("arrow")} All guides</button>
-    <div class="pagehead"><div><p class="kicker" style="margin-top:14px">${u.lvl} · Station ${u.id}</p><h1 class="ptitle" style="margin-top:0">${esc(u.t)}</h1><p class="psub">${esc(u.s)}. Tap the speaker on any example to hear it.</p></div>${art("read")}</div>
+    <div class="pagehead"><div><p class="kicker" style="margin-top:14px">${u.lvl} · Station ${u.n}</p><h1 class="ptitle" style="margin-top:0">${esc(u.t)}</h1><p class="psub">${esc(u.s)}. Tap the speaker on any example to hear it.</p></div>${art("read")}</div>
     <article class="guide">${guideHTML(u)}</article>
     <h3 class="sec">Words in this station</h3><div class="wlist">${u.V.map(v => `<div class="wrow"><button class="spk" data-say="${esc(v.de)}" aria-label="Play">${ic("spk")}</button><div class="de">${v.art ? `<span class="art-${v.art}">${v.art}</span> ${esc(v.noun)}` : esc(v.de)}</div><div class="en">${esc(v.en)}</div><div></div></div>`).join("")}</div>
-    <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><button class="btn" data-node="${nxt.id}">Practise this grammar ${arrow}</button>${u.id > 1 ? `<button class="btn ghost" data-guide="${u.id - 1}">Previous</button>` : ""}${u.id < UNITS.length ? `<button class="btn ghost" data-guide="${u.id + 1}">Next guide</button>` : ""}</div>`;
+    <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><button class="btn" data-node="${nxt.id}">Practise this grammar ${arrow}</button>${u.n > 1 ? `<button class="btn ghost" data-guide="${UNITS[u.n - 2].id}">Previous</button>` : ""}${u.n < UNITS.length ? `<button class="btn ghost" data-guide="${UNITS[u.n].id}">Next guide</button>` : ""}</div>`;
   }
   return `<div class="pagehead"><div><h1 class="ptitle">Grammar guides</h1><p class="psub">Short, example-first explanations for every station. Read one before its grammar lesson, and come back whenever something feels shaky.</p></div>${art("read")}</div>
-  ${["A1", "A2"].map(k => `<h3 class="sec">${LV[k].name}</h3><div class="glist">${UNITS.filter(u => u.lvl === k).map(u => `<button class="gitem" data-guide="${u.id}"><span class="n" style="background:linear-gradient(180deg,${LV[k].hex2},${LV[k].hex})">${u.id}</span><div><b>${esc(u.t)}</b><span>${esc(u.s)}</span></div></button>`).join("")}</div>`).join("")}`;
+  ${["A1", "A2"].map(k => `<h3 class="sec">${LV[k].name}</h3><div class="glist">${UNITS.filter(u => u.lvl === k).map(u => `<button class="gitem" data-guide="${u.id}"><span class="n" style="background:linear-gradient(180deg,${LV[k].hex2},${LV[k].hex})">${u.n}</span><div><b>${esc(u.t)}</b><span>${esc(u.s)}</span></div></button>`).join("")}</div>`).join("")}`;
 }
 
 /* ================= profile ================= */
