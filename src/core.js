@@ -40,12 +40,14 @@ const ICON = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4",
   pen: "M4 20h4L19 9l-4-4L4 16z",
 };
+const art = (n, cls = "", alt = "") => `<img class="${cls}" src="assets/${n}.webp" alt="${alt}" draggable="false">`;
+const ACHIMG = { first: "medal", perfect: "star", streak3: "fire", streak7: "calendar", streak30: "trophyb", words50: "book", words200: "bookhex", combo10: "potion", speak10: "heart", listen25: "headphones", unit1: "crownhex", review10: "target", xp1000: "gift", a1: "trophy", a2: "mounthex" };
 const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const icf = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="${ICON[n]}"/></svg>`;
-const LOGO = `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#f4a261"/><path d="M7 27c6 0 7-14 13-14s7 10 13 10" fill="none" stroke="#151515" stroke-width="4.2" stroke-linecap="round"/><circle cx="7" cy="27" r="3.6" fill="#f2c14e" stroke="#151515" stroke-width="2"/><circle cx="33" cy="23" r="3.6" fill="#151515"/></svg>`;
+const LOGO = `<img class="logo" src="assets/idle.webp" alt="">`;
 
 /* ================= course data ================= */
-const LV = { A1: { c: "var(--a1)", hex: "#f4a261", name: "Line A1", desc: "Beginner · survive everyday situations" }, A2: { c: "var(--a2)", hex: "#e8704f", name: "Line A2", desc: "Elementary · talk about your life, past and plans" } };
+const LV = { A1: { c: "var(--a1)", hex: "#8b6cf0", hex2: "#a990ff", name: "Line A1", desc: "Beginner · survive everyday situations" }, A2: { c: "var(--a2)", hex: "#f07fad", hex2: "#ffb0cf", name: "Line A2", desc: "Elementary · talk about your life, past and plans" } };
 const VOCAB = [], SENTS = [], CLOZE = [];
 const lines = (s) => s.split("\n").map(x => x.trim()).filter(Boolean);
 for (const u of UNITS) {
@@ -149,7 +151,7 @@ const ACH = [
 ];
 function checkAch() {
   const got = [];
-  for (const [id, t, , c, i, f] of ACH) if (!S.ach[id] && f()) { S.ach[id] = today(); got.push({ t, c, i }); }
+  for (const [id, t, , c, i, f] of ACH) if (!S.ach[id] && f()) { S.ach[id] = today(); got.push({ id, t, c, i }); }
   return got;
 }
 

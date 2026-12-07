@@ -103,7 +103,7 @@ function startLesson(id) {
   const graded = L.k === "boss" || L.k === "exam";
   if (!graded && !S.set.relaxed && S.hearts <= 0) return outOfHearts();
   if (L.k === "gr" && L.u && !S.seenGuide[L.u] && !isDone(id)) {
-    return modal(`<p class="kicker">Before you start</p><h2>Read the guide first?</h2><p class="muted">This lesson drills the grammar of “${esc(unitOf(L.u).t)}”. The guide takes about 3 minutes and makes the drills much easier.</p><div class="acts"><button class="btn ghost" id="skipg">Start anyway</button><button class="btn" data-guide="${L.u}">${ic("book")} Read guide</button></div>`, (m) => $("#skipg", m).onclick = () => { S.seenGuide[L.u] = 1; closeModal(); startLesson(id); });
+    return modal(`${art("read", "mpic")}<p class="kicker">Before you start</p><h2>Read the guide first?</h2><p class="muted">This lesson drills the grammar of “${esc(unitOf(L.u).t)}”. The guide takes about 3 minutes and makes the drills much easier.</p><div class="acts"><button class="btn ghost" id="skipg">Start anyway</button><button class="btn" data-guide="${L.u}">${ic("book")} Read guide</button></div>`, (m) => $("#skipg", m).onclick = () => { S.seenGuide[L.u] = 1; closeModal(); startLesson(id); });
   }
   run({ id, L, mode: graded ? L.k : "lesson", q: buildLesson(L), title: L.t });
 }
@@ -113,7 +113,7 @@ function startPractice(mode) {
   run({ id: null, mode: mode === "blitz" ? "blitz" : "practice", pmode: mode, q: buildPractice(mode), title: "Practice" });
 }
 function outOfHearts() {
-  modal(`<h2 style="color:var(--bad)">Out of hearts</h2><p class="muted">Mistakes are how you learn, but you've used all 5 hearts. A new heart arrives in ${nextHeartMin()} min, or win one back now with a quick review.</p><div class="acts"><button class="btn ghost" data-close>Later</button><button class="btn" id="earn">${ic("refresh")} Practise to earn a heart</button></div><p class="note">Prefer no hearts at all? Turn on Relaxed mode in Profile.</p>`, (m) => $("#earn", m).onclick = () => { closeModal(); startPractice("review"); });
+  modal(`${art("sleep", "mpic")}<h2>Out of hearts</h2><p class="muted">Mistakes are how you learn, but you've used all 5 hearts. A new heart arrives in ${nextHeartMin()} min, or win one back now with a quick review.</p><div class="acts"><button class="btn ghost" data-close>Later</button><button class="btn" id="earn">${ic("refresh")} Practise to earn a heart</button></div><p class="note">Prefer no hearts at all? Turn on Relaxed mode in Profile.</p>`, (m) => $("#earn", m).onclick = () => { closeModal(); startPractice("review"); });
 }
 function run(o) {
   LS = Object.assign({ i: 0, done: 0, total: o.q.length, correct: 0, wrong: 0, combo: 0, comboMax: 0, t0: Date.now(), miss: [], skipSpeak: false, skipListen: false, retried: new Set() }, o);
@@ -126,12 +126,12 @@ function run(o) {
 }
 function quitAsk() {
   if (!LS || LS.finished) return closeLesson();
-  modal(`<h2>Quit this ${LS.mode === "lesson" ? "lesson" : "session"}?</h2><p class="muted">Your progress in it will be lost${LS.mode === "lesson" ? ", but hearts you've lost stay lost" : ""}.</p><div class="acts"><button class="btn" data-close>Keep learning</button><button class="btn ghost" id="q2" style="color:var(--bad)">Quit</button></div>`, (m) => $("#q2", m).onclick = () => { closeModal(); closeLesson(); });
+  modal(`${art("sad", "mpic")}<h2>Quit this ${LS.mode === "lesson" ? "lesson" : "session"}?</h2><p class="muted">Your progress in it will be lost${LS.mode === "lesson" ? ", but hearts you've lost stay lost" : ""}.</p><div class="acts"><button class="btn" data-close>Keep learning</button><button class="btn ghost" id="q2" style="color:var(--bad)">Quit</button></div>`, (m) => $("#q2", m).onclick = () => { closeModal(); closeLesson(); });
 }
 function closeLesson() { if (LS && LS.timer) clearInterval(LS.timer); micStop(); try { speechSynthesis.cancel(); } catch (e) {} LS = null; $("#lesson").hidden = true; $("#lesson").innerHTML = ""; document.body.style.overflow = ""; render(); }
 function hud() {
   if (LS.mode !== "blitz") { $("#lprog").style.width = (LS.done / LS.total * 100) + "%"; $("#lcombo").textContent = LS.combo >= 3 ? `${LS.combo} in a row!` : ""; }
-  $("#lhearts").innerHTML = LS.mode === "lesson" && !S.set.relaxed ? `${icf("heart")}${S.hearts}` : "";
+  $("#lhearts").innerHTML = LS.mode === "lesson" && !S.set.relaxed ? `${art("heart")}${S.hearts}` : "";
 }
 let API = null;
 function showEx() {
@@ -168,8 +168,9 @@ function doCheck(forced) {
   S.st.comboMax = Math.max(S.st.comboMax, LS.comboMax); hud();
   const good = ["Richtig!", "Super!", "Sehr gut!", "Genau!", "Perfekt!", "Klasse!"];
   foot.className = "lft " + (r.ok ? "ok" : "bad");
-  foot.innerHTML = `<div class="fb"><span class="ic" style="background:${r.ok ? "var(--ok)" : "var(--bad)"}">${ic(r.ok ? "check" : "x")}</span><div><b>${r.ok ? (r.note ? "Correct, almost!" : pick(good, 1)[0]) : "Not quite."}</b>${r.ok && r.note ? `<div class="sol">${esc(r.note)}</div>` : ""}${!r.ok && r.sol ? `<div class="sol">Correct answer: <b>${esc(r.sol)}</b></div>` : ""}${r.extra ? `<div class="sol muted">${esc(r.extra)}</div>` : ""}</div></div>
-  ${r.audio ? `<button class="spk" data-say="${esc(r.audio)}" aria-label="Play again">${ic("spk")}</button>` : ""}<button class="btn ${r.ok ? "ok" : "bad"}" id="cont">Continue</button>`;
+  const buddy = r.ok ? pick(["happy", "cheer", "love", "excited", "wave"], 1)[0] : pick(["sad", "confused", "think"], 1)[0];
+  foot.innerHTML = `<div class="fb">${art(buddy, "buddy")}<div class="bubble"><b>${r.ok ? (r.note ? "Fast richtig!" : pick(good, 1)[0]) + " " + art("star") : "Nicht ganz…"}</b>${r.ok && r.note ? `<div class="sol">${esc(r.note)}</div>` : ""}${!r.ok && r.sol ? `<div class="sol">Correct answer: <b>${esc(r.sol)}</b></div>` : ""}${r.extra ? `<div class="sol muted">${esc(r.extra)}</div>` : ""}</div></div>
+  ${r.audio ? `<button class="spk" data-say="${esc(r.audio)}" aria-label="Play again">${ic("spk")}</button>` : ""}<button class="btn ${r.ok ? "ok" : "bad"}" id="cont">Weiter ${arrow}</button>`;
   if (r.audio && E.t !== "speak") say(r.audio);
   $("#cont").onclick = next; $("#cont").focus();
   save();
@@ -210,12 +211,14 @@ function finish() {
   const title = LS.mode === "blitz" ? `${LS.correct} in 60 seconds!` : !pass ? "So close!" : graded ? (LS.mode === "exam" ? `${LS.L.lvl} exam passed!` : "Station complete!") : perfect ? "Perfect lesson!" : "Lesson complete!";
   const sub = !pass ? `You scored ${acc}%. You need ${need}% to pass. Review the guide and your mistakes, then try again.` : LS.mode === "exam" ? `Herzlichen Glückwunsch! You've earned the ${LS.L.lvl} badge${LS.L.lvl === "A1" ? " and opened Line A2" : ". You've completed the course!"}.` : LS.mode === "boss" ? "The next station is now open." : LS.mode === "practice" || LS.mode === "blitz" ? (heartBack ? "You won back a heart." : "Strong memory comes from exactly this.") : "Weiter so! Keep the momentum going.";
   $("#lprog").style.width = "100%"; $("#lcombo").textContent = "";
-  $("#lbody").innerHTML = `<div class="res"><span class="medal" style="width:96px;height:96px;margin:0 auto;border-radius:28px;background:${pass ? "var(--yel)" : "var(--card2)"};color:${pass ? "#10141b" : "var(--mut)"}">${ic(pass ? (graded ? "trophy" : "star") : "refresh")}</span><h1>${esc(title)}</h1><p class="muted">${sub}</p>
-  <div class="rt"><div><b style="color:var(--yel)">+${xp}</b><span>XP</span></div><div><b style="color:var(--ok)">${acc}%</b><span>Accuracy</span></div><div><b>${Math.floor(secs / 60)}:${pad(secs % 60)}</b><span>Time</span></div></div>
-  ${got.map(g => `<div class="panel achpop" style="text-align:left;margin-bottom:10px"><span class="medal" style="width:44px;height:44px;background:${g.c}">${ic(g.i)}</span><div><b>New badge: ${esc(g.t)}</b><div class="muted small">See it in your profile</div></div></div>`).join("")}
-  ${S.daily.xp >= S.goal && S.daily.xp - xp < S.goal ? `<div class="panel" style="margin-bottom:10px"><b>Daily goal reached!</b> ${S.streak}-day streak.</div>` : ""}</div>`;
+  const ribbon = LS.mode === "blitz" ? "Blitz!" : !pass ? "Fast!" : graded ? "Excellent!" : perfect ? "Perfekt!" : pick(["Super!", "Toll!", "Klasse!"], 1)[0];
+  const goalP = Math.min(100, S.daily.xp / S.goal * 100);
+  $("#lbody").innerHTML = `<div class="res"><div class="burst">${art(pass ? (graded ? "great" : "super") : "sad")}</div><div class="ribbon">${esc(ribbon)}</div><h1 class="sr">${esc(title)}</h1><p class="sub"><b>${esc(title)}</b> ${sub}</p>
+  <div class="rt"><div>${art("star")}<b>+${xp}</b><span>XP</span></div><div>${art("target")}<b>${acc}%</b><span>Accuracy</span></div><div>${art("calendar")}<b>${Math.floor(secs / 60)}:${pad(secs % 60)}</b><span>Time</span></div></div>
+  <div class="card">${art("fire")}<div style="flex:1"><b>Daily goal · ${S.daily.xp} / ${S.goal} XP</b><div class="bar"><i style="width:${goalP}%;background:linear-gradient(90deg,#ffd666,#ffb020)"></i></div></div><b style="color:#e0a100;white-space:nowrap">${S.streak}-day streak</b></div>
+  ${got.map(g => `<div class="card">${art(ACHIMG[g.id])}<div><b>New badge: ${esc(g.t)}</b><div class="muted small">See it in your profile</div></div></div>`).join("")}</div>`;
   const foot = $("#lft"); foot.className = "lft";
-  foot.innerHTML = `${LS.miss.length && (LS.mode === "lesson" || graded) ? `<button class="btn ghost" id="rvw">Review mistakes</button>` : `<span></span>`}<button class="btn ${pass ? "" : "ghost"}" id="cont2">${pass ? "Continue" : "Back to the map"}</button>`;
+  foot.innerHTML = `${LS.miss.length && (LS.mode === "lesson" || graded) ? `<button class="btn ghost" id="rvw">Review mistakes</button>` : `<span></span>`}<button class="btn ${pass ? "" : "ghost"}" id="cont2">${pass ? "Weiter" : "Back to the path"} ${arrow}</button>`;
   $("#cont2").onclick = closeLesson; $("#cont2").focus();
   const rv = $("#rvw"); if (rv) rv.onclick = () => { closeLesson(); startPractice("mistakes"); };
   sfx(pass ? "done" : "bad"); if (pass) confetti();

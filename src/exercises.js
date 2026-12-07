@@ -34,7 +34,7 @@ const sameToks = (a, b) => a.map(x => x.toLowerCase()).join(" ") === b.map(x => 
 const RENDER = {
   intro(el, E, api) {
     const v = E.v;
-    el.innerHTML = kick("NEW WORD", "new") + `<div class="wordcard"><button class="spk big" data-say="${esc(v.de)}" aria-label="Play">${ic("spk")}</button><div class="w">${deHTML(v)}</div><div class="e">${esc(v.en)}</div>${v.art ? `<p class="tip">${{ der: "Masculine: der words are blue", die: "Feminine: die words are red", das: "Neuter: das words are green" }[v.art]}. Learn the article with the noun.</p>` : ""}</div>`;
+    el.innerHTML = kick("NEW WORD", "new") + `<div class="wordcard">${art(pick(["wave", "cheer", "happy", "love", "excited"], 1)[0], "pic")}<button class="spk big" data-say="${esc(v.de)}" aria-label="Play">${ic("spk")}</button><div class="w">${deHTML(v)}</div><div class="e">${esc(v.en)}</div>${v.art ? `<p class="tip">${{ der: "Masculine: der words are blue", die: "Feminine: die words are pink", das: "Neuter: das words are green" }[v.art]}. Learn the article with the noun.</p>` : ""}</div>`;
     say(v.de); api.setReady(true); api.check = () => ({ ok: true });
   },
   mc_en(el, E, api) {

@@ -17,11 +17,12 @@ A free, gamified web app for learning German from scratch to **CEFR A2**, inspir
 - **Gamification:** XP, levels, a daily streak, a daily goal, hearts (or a relaxed mode without them) and 15 badges.
 - **Practice:** spaced-repetition review, a "fix my mistakes" mode, and listening, speaking, verb, gender and grammar drills, plus a 60-second blitz.
 - **Grammar guides** for every station, and a searchable list of all 397 words.
+- **Look:** a pastel, kawaii design with a lavender bunny mascot who reacts to your answers and celebrates your wins.
 - **Progress** is saved in the browser (localStorage). No account, no server, no API keys.
 
 ## Run it
 
-The app is one static file. Open `index.html` in a browser, or deploy the folder to any static host. Netlify works out of the box; see `netlify.toml`.
+The app is a static site: `index.html` plus the mascot and icon images in `assets/`. Open `index.html` in a browser, or deploy the folder to any static host. Netlify works out of the box; see `netlify.toml`.
 
 Speaking exercises use the Web Speech API and work best in Chrome or Edge. Audio quality depends on the German voices installed on the device.
 
@@ -36,6 +37,7 @@ The source lives in `src/`:
 | `ui.js` | Learn, Practice, Words, Grammar and Profile screens |
 | `exercises.js`, `lesson.js` | Exercise types and the lesson engine |
 | `app*.css`, `template.html` | Styles and page shell |
+| `../assets/*.webp` | The bunny mascot poses, props and badges |
 
 After editing, rebuild `index.html`:
 
