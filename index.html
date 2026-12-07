@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sprachbahn – Learn German A1–A2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, encouraging — a cosy study app at night.
+   IDEA: a dark course dashboard; each level is a route of lesson stops; the current lesson is a warm orange card you pick up.
+   PICTURE: an orange line-art scene of two learners at a board, on the "Start learning" card; arc progress rings above it.
+   COLOUR and TYPE: near-black ground, charcoal cards, yellow #f2c14e / orange #f4a261 / coral #e8704f accents, ink in warm off-white. Poppins.
+   LAYOUT: sidebar · centered feed (greeting, rings, featured card, route) · stats rail; phones get a greeting bar and bottom tabs. */
+:root{color-scheme:dark;
+--bg:#141414;--side:#181818;--card:#202020;--card2:#2a2a2a;--line:#2f2f2f;--ink:#f4eee8;--mut:#9b948d;
+--a1:#f4a261;--a2:#e8704f;--yel:#f2c14e;--peach:#f6c49b;--ok:#7fd19b;--okbg:#1d2a21;--bad:#ff7a66;--badbg:#2e1c19;
+--dark:#151515;--r:26px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Poppins",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:600;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--a1);outline-offset:3px;border-radius:14px}
+input{font:inherit;font-size:16px;color:inherit}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr) 330px;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);padding:26px 16px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 26px;font-weight:600;font-size:19px}
+.brand .logo{width:36px;height:36px}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;font-weight:500;color:var(--mut);min-height:50px;text-align:left;width:100%}
+.nav:hover{background:var(--card);color:var(--ink)}
+.nav[aria-current=page]{color:var(--dark);background:var(--a1);font-weight:600}
+.side .foot{margin-top:auto;font-size:12.5px;color:var(--mut);padding:12px;background:var(--card);border-radius:18px}
+main{padding:0 max(3vw,18px) 120px;max-width:800px;width:100%;margin:0 auto}
+.rail{position:sticky;top:0;height:100vh;overflow:auto;padding:26px 22px 40px;display:flex;flex-direction:column;gap:16px}
+.topbar{display:none}
+.tabs{display:none}
+.stats{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stat{display:inline-flex;align-items:center;gap:6px;font-weight:600;padding:6px 12px;border-radius:999px;min-height:38px;background:var(--card)}
+.stat svg{width:18px;height:18px}
+.stat.fire{color:var(--a1)}.stat.xp{color:var(--yel)}.stat.heart{color:var(--a2)}
+.panel{background:var(--card);border-radius:var(--r);padding:20px}
+.panel h3{font-size:16px;margin-bottom:12px}
+.muted{color:var(--mut)}
+.small{font-size:13.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:600;font-size:15.5px;background:var(--a1);color:var(--dark);transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.ok{background:var(--ok);color:var(--dark)}
+.btn.bad{background:var(--bad);color:var(--dark)}
+.btn.yel{background:var(--yel);color:var(--dark)}
+.btn[disabled]{background:var(--card2);color:#5f5a55;cursor:not-allowed;filter:none}
+.btn.wide{width:100%}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--a1);border-radius:99px;transition:width .4s}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:var(--card);font-weight:500;font-size:14px;min-height:42px;color:var(--ink)}
+.chip svg{width:18px;height:18px;color:var(--a1)}
+.chip[aria-pressed=true]{background:var(--a1);color:var(--dark)}
+.chip[aria-pressed=true] svg{color:var(--dark)}
+.rbtn{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+.rbtn:hover{background:var(--card2)}
+
+@media (max-width:1200px){.app{grid-template-columns:92px minmax(0,1fr)}.rail{display:none}.brand span,.nav span,.side .foot{display:none}.nav{justify-content:center;padding:12px}.brand{justify-content:center;padding:2px 0 26px}}
+@media (max-width:720px){
+ .app{display:block}.side{display:none}
+ .topbar{display:flex;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);padding:10px 16px;justify-content:space-between;align-items:center;gap:10px}
+ .topbar .brand{padding:0;font-size:17px}.topbar .brand .logo{width:30px;height:30px}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:12px;left:12px;right:12px;z-index:20;background:#1e1e1e;border-radius:26px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.5);margin-bottom:env(safe-area-inset-bottom)}
+ .tabs .nav{flex-direction:column;gap:2px;font-size:11px;padding:7px 2px;min-height:54px;justify-content:center;border-radius:20px}
+ .tabs .nav span{display:block}
+ main{padding:0 16px 120px}
+ .stat{padding:4px 9px;font-size:14px;min-height:34px}
+}
+/* ---------- learn ---------- */
+.greet{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 0 8px}
+.greet .hi{margin:0;font-size:22px;color:var(--mut);font-weight:400}
+.greet .hi b{color:var(--ink);font-weight:600}
+.greet .sub{margin:2px 0 0;color:var(--mut);font-size:14px}
+.greet .rb{display:flex;gap:10px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--side);border-radius:30px;padding:22px 14px 18px;margin:16px 0 8px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.rg .dial{position:relative;width:min(108px,24vw);aspect-ratio:1}
+.rg .dial svg.arc{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rg .dial .in{position:absolute;inset:16%;border-radius:50%;background:var(--dark);display:grid;place-items:center;align-content:center;gap:2px;font-weight:600;font-size:clamp(14px,3.4vw,17px)}
+.rg .dial .in svg{width:22px;height:22px;opacity:.9}
+.rg span{font-size:14px;font-weight:500}
+.h2{font-size:21px;margin:26px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.h2 small{font-size:14px;color:var(--mut);font-weight:400}
+.stack{position:relative;padding-top:58px}
+.peek{position:absolute;top:0;left:0;right:0;height:110px;background:var(--card);border-radius:var(--r);padding:18px 22px;display:flex;justify-content:space-between;align-items:flex-start;color:var(--a1);font-weight:500}
+.peek .rbtn{width:40px;height:40px;background:var(--dark)}
+.feature{position:relative;background:var(--a1);color:var(--dark);border-radius:var(--r);padding:22px 22px 18px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.feature .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.feature h3{font-size:clamp(20px,3vw,24px)}
+.feature p{margin:4px 0 0;opacity:.75;font-size:14px;font-weight:500}
+.feature .rbtn{background:var(--dark);color:var(--a1);width:44px;height:44px}
+.feature svg.ill{display:block;width:100%;height:auto;max-height:260px;margin:8px auto 6px}
+.startbar{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--dark);color:var(--ink);border-radius:22px;padding:14px 14px 14px 24px;text-align:left;font-size:17px;line-height:1.25;min-height:72px}
+.startbar .pl{width:52px;height:52px;border-radius:50%;background:var(--a1);color:var(--dark);display:grid;place-items:center;flex:none;transition:transform .15s}
+.startbar:hover .pl{transform:scale(1.08)}
+.startbar .pl svg{width:20px;height:20px;fill:currentColor}
+.metas{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.metas .rbtn{background:#8f8f8f;color:var(--dark);margin-left:auto}
+.lhead{margin:34px 0 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lbadge{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:18px;color:var(--dark);font-weight:700;font-size:18px}
+.lhead h2{font-size:22px}
+.lhead p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.lhead .grow{flex:1 1 220px}
+.lhead .bar{flex:1 1 100%;height:8px}
+.unit{position:relative;margin-top:22px}
+.sign{position:relative;z-index:2;border-radius:var(--r);padding:16px 16px 16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card)}
+.sign .num{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-weight:700;font-size:18px;color:var(--dark)}
+.sign h3{font-size:18px}
+.sign p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.sign .gbtn{display:inline-flex;align-items:center;gap:6px;background:var(--dark);border-radius:99px;padding:8px 14px;font-weight:500;min-height:44px;font-size:14px;color:var(--ink)}
+.sign .gbtn svg{color:var(--lc)}
+.sign .gbtn:hover{background:var(--card2)}
+.sign.locked{opacity:.55}
+.sign.locked .num{background:var(--card2)!important;color:var(--mut)}
+@media(max-width:520px){.sign .gbtn span{display:none}.sign .gbtn{padding:0;width:44px;justify-content:center}}
+.stops{position:relative;padding:22px 0 4px}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;min-height:100px;position:relative}
+.stop::before{content:"";position:absolute;left:calc(50% - 3px);top:-10px;bottom:-10px;width:6px;border-radius:3px;background:var(--lc);opacity:.9;z-index:0}
+.stop.off::before{background:var(--card2);opacity:1}
+.stop .lbl{padding:0 16px;font-weight:500;font-size:15px;line-height:1.25}
+.stop .lbl small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:3px}
+.stop .l{text-align:right;grid-column:1}.stop .r{grid-column:3}
+.node{grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:1;width:70px;height:70px;border-radius:50%;background:var(--dark);border:5px solid var(--lc);display:grid;place-items:center;color:var(--lc);transition:transform .15s}
+.node:hover{transform:scale(1.06)}
+.node svg{width:26px;height:26px}
+.node.done{background:var(--lc);color:var(--dark)}
+.node.cur{width:82px;height:82px;border-width:6px;box-shadow:0 0 0 7px color-mix(in srgb,var(--lc) 22%,transparent);animation:pulse 2s infinite}
+.node.lock{border-color:var(--card2);color:#5f5a55;cursor:not-allowed}
+.node.boss{border-radius:26px;width:80px;height:80px}
+.node.boss.done{background:var(--yel);border-color:var(--yel)}
+.node .here{position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--dark);font-weight:700;font-size:11.5px;letter-spacing:.08em;padding:5px 11px;border-radius:99px;white-space:nowrap}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 7px color-mix(in srgb,var(--lc) 22%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--lc) 8%,transparent)}}
+.exam{margin:30px 0 0;border-radius:var(--r);background:var(--card);padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border:2px dashed color-mix(in srgb,var(--lc) 60%,transparent)}
+.exam .badge{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;color:var(--dark)}
+.exam h3{font-size:19px}.exam p{margin:4px 0 14px;color:var(--mut);font-size:14px}
+.skip{margin:12px 0 0;font-size:14px}
+.skip button{color:var(--a1);font-weight:600;text-decoration:underline;padding:6px 0}
+
+/* rail widgets */
+.ring{--p:0;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--yel) calc(var(--p)*1%),var(--card2) 0);display:grid;place-items:center;flex:none}
+.ring b{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:600;font-size:16px}
+.goal{display:flex;gap:16px;align-items:center}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px;margin-top:8px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11.5px;color:var(--mut)}
+.week i{display:block;width:100%;max-width:26px;border-radius:9px;background:var(--a1);min-height:5px}
+.week i.z{background:var(--card2)}
+.hearts{display:flex;gap:4px;color:var(--a2)}.hearts svg{width:26px;height:26px}.hearts .e{color:var(--card2)}
+.narrow{display:none}
+
+/* ---------- generic pages ---------- */
+.ptitle{margin:30px 0 6px;font-size:30px}
+.psub{margin:0 0 22px;color:var(--mut);max-width:62ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pcard{text-align:left;background:var(--card);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:8px;transition:transform .12s,background .12s;min-height:170px}
+.pcard:hover{transform:translateY(-3px);background:#252525}
+.pcard .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:var(--dark)}
+.pcard h3{font-size:17px}.pcard p{margin:0;color:var(--mut);font-size:14px}
+.pcard .cnt{margin-top:auto;font-weight:500;font-size:13px;color:var(--a1)}
+.pcard.hot{background:var(--a1);color:var(--dark)}.pcard.hot p,.pcard.hot .cnt{color:rgba(21,21,21,.72)}.pcard.hot .ic{background:var(--dark)!important;color:var(--a1)}
+.search{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:99px;padding:4px 20px;margin-bottom:14px;color:var(--mut)}
+.search input{flex:1;border:0;background:none;padding:12px 0;outline:none;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.wlist{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);overflow:hidden;padding:6px 0}
+.wrow{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow .de{font-weight:500}.wrow .en{color:var(--mut)}
+.dots{display:flex;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--card2)}.dots i.on{background:var(--a1)}
+.tag{font-size:12px;font-weight:500;color:var(--mut);white-space:nowrap}
+@media(max-width:560px){.wrow{grid-template-columns:44px minmax(0,1fr);row-gap:0}.wrow .en{grid-column:2}.wrow .meta{grid-column:2;display:flex;gap:10px;align-items:center}}
+.art-der{color:#7fb2ff}.art-die{color:#ff8a78}.art-das{color:#7fd19b}
+.spk{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--a1);background:var(--dark);flex:none}
+.spk:hover{background:var(--card2)}
+.spk.big{width:62px;height:62px;background:var(--a1);color:var(--dark)}
+.spk.big svg{width:28px;height:28px}
+.spk.slow{background:var(--card2);color:var(--ink)}
+
+/* grammar guide */
+.guide{background:var(--card);border-radius:var(--r);padding:6px 22px 20px}
+.guide h3{font-size:19px;margin:22px 0 8px;color:var(--a1)}
+.guide p{margin:0 0 10px;max-width:68ch}
+.guide table{border-collapse:separate;border-spacing:0;width:100%;margin:6px 0 14px;font-size:14.5px;border-radius:16px;overflow:hidden;background:var(--dark)}
+.guide th,.guide td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.guide tr:last-child td{border-bottom:0}
+.guide th{background:var(--card2);font-weight:600}
+.guide .tw{overflow-x:auto}
+.guide .tip{background:color-mix(in srgb,var(--yel) 14%,var(--dark));border-left:4px solid var(--yel);padding:12px 16px;border-radius:14px;margin:10px 0 14px}
+.guide ul{margin:4px 0 12px;padding-left:22px}
+.ex{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.ex .t b{display:block;font-weight:500}.ex .t span{color:var(--mut);font-size:14px}
+.glist{display:flex;flex-direction:column;gap:10px}
+.gitem{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;border-radius:22px;background:var(--card)}
+.gitem:hover{background:#252525}
+.gitem .n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--dark);font-weight:700;flex:none}
+.gitem b{display:block;font-weight:500}.gitem span{color:var(--mut);font-size:13.5px}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--a1);margin-top:22px;min-height:44px}
+
+/* profile */
+.phead{display:flex;gap:18px;align-items:center;margin:30px 0 20px;flex-wrap:wrap}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--a1);color:var(--dark);display:grid;place-items:center;font-weight:700;font-size:34px;flex:none}
+.phead input{font-weight:600;font-size:26px;border:0;border-bottom:2px dashed var(--line);background:none;padding:2px 0;width:100%;max-width:320px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--card);border-radius:22px;padding:16px;display:flex;gap:12px;align-items:center}
+.tile b{font-weight:600;font-size:21px;display:block;line-height:1.1}.tile span{font-size:12.5px;color:var(--mut)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ach{border-radius:22px;padding:16px;text-align:center;background:var(--card)}
+.ach .med{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:var(--dark)}
+.ach.no{opacity:.45}.ach.no .med{background:var(--card2)!important;color:var(--mut)}
+.ach b{display:block;font-size:14px;font-weight:600}.ach span{font-size:12.5px;color:var(--mut)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}
+.set b{display:block;font-weight:500}.set span{font-size:13.5px;color:var(--mut)}
+.sw{width:54px;height:32px;border-radius:99px;background:var(--card2);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:left .15s,background .15s}
+.sw[aria-checked=true]{background:var(--a1)}.sw[aria-checked=true]::after{left:26px;background:var(--dark)}
+.seg{display:flex;background:var(--card2);border-radius:99px;padding:4px;flex:none}
+.seg button{padding:7px 14px;font-weight:500;font-size:13.5px;min-height:38px;border-radius:99px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--a1);color:var(--dark)}
+.sec{margin:30px 0 12px;font-size:19px}
+/* ---------- lesson overlay ---------- */
+.lesson{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.lesson[hidden]{display:none}
+.lhd{display:flex;align-items:center;gap:14px;padding:16px max(16px,calc(50% - 360px)) 8px}
+.lhd .bar{flex:1;height:12px}
+.lhd .bar>i{background:linear-gradient(90deg,var(--yel),var(--a1))}
+.xbtn{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:var(--mut);background:var(--card)}
+.xbtn:hover{color:var(--ink)}
+.combo{font-weight:600;color:var(--yel);font-size:13.5px;white-space:nowrap}
+.lbody{overflow:auto;padding:16px max(16px,calc(50% - 340px)) 26px}
+.ex-in{max-width:680px;margin:0 auto;animation:slidein .25s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kicker{font-weight:600;font-size:12.5px;letter-spacing:.08em;color:var(--a1);margin:6px 0 8px}
+.kicker.new{color:var(--yel)}
+.q{font-size:clamp(22px,3.4vw,28px);margin:0 0 20px}
+.say{display:flex;gap:12px;align-items:center;margin:4px 0 22px;flex-wrap:wrap}
+.say .txt{font-size:clamp(20px,3vw,25px);font-weight:600;line-height:1.3}
+.say .sub{color:var(--mut);font-size:14.5px;font-weight:400;display:block}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid transparent;border-radius:22px;padding:14px 18px;min-height:64px;font-size:16.5px;font-weight:500;background:var(--card);transition:transform .08s,background .12s}
+.opt:hover{background:#262626}
+.opt:active{transform:scale(.98)}
+.opt .k{width:28px;height:28px;border-radius:50%;background:var(--dark);display:grid;place-items:center;font-size:12.5px;color:var(--mut);flex:none}
+.opt[aria-pressed=true]{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 12%,var(--card))}
+.opt[aria-pressed=true] .k{background:var(--a1);color:var(--dark)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.big3{justify-content:center;font-size:22px;font-weight:600}
+.opts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.answer{min-height:122px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:8px 0 14px;margin-bottom:18px;background-image:repeating-linear-gradient(transparent 0 58px,var(--line) 58px 60px)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile2{border-radius:16px;padding:10px 16px;font-weight:500;font-size:16.5px;background:var(--card2);min-height:48px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.answer .tile2{background:var(--a1);color:var(--dark)}
+.tile2.used{visibility:hidden}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{justify-content:center;text-align:center;min-height:58px;font-size:15.5px}
+.match .opt.gone{opacity:.2;pointer-events:none}
+.match .opt.flash{border-color:var(--bad);background:var(--badbg)}
+.inp{width:100%;font-size:19px;padding:15px 20px;border-radius:20px;border:2px solid transparent;background:var(--card);color:var(--ink)}
+.inp:focus{border-color:var(--a1);outline:none}
+.uml{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.uml button{min-width:46px;min-height:46px;border-radius:50%;font-weight:600;font-size:17px;background:var(--card2)}
+.uml button:hover{background:var(--a1);color:var(--dark)}
+.cloze{font-size:clamp(20px,3vw,25px);font-weight:500;line-height:1.55;margin:0 0 22px;background:var(--card);border-radius:var(--r);padding:20px 22px}
+.cloze .gap{display:inline-block;min-width:90px;border-bottom:3px solid var(--a1);color:var(--a1);text-align:center;padding:0 6px;font-weight:600}
+.wordcard{border-radius:30px;padding:30px 22px 26px;text-align:center;background:var(--a1);color:var(--dark)}
+.wordcard .spk.big{background:var(--dark);color:var(--a1);margin:0 auto}
+.wordcard .w{font-weight:600;font-size:clamp(32px,6vw,46px);line-height:1.1;margin:16px 0 6px}
+.wordcard .w .art-der,.wordcard .w .art-die,.wordcard .w .art-das{color:var(--dark);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.wordcard .w .art-der{text-decoration-color:#2f6fd6}.wordcard .w .art-die{text-decoration-color:#b5231b}.wordcard .w .art-das{text-decoration-color:#1f8a4c}
+.wordcard .e{font-size:19px;opacity:.75;font-weight:500}
+.wordcard .tip{margin-top:14px;font-size:13.5px;opacity:.7}
+.mic{width:108px;height:108px;border-radius:50%;background:var(--a2);color:var(--dark);display:grid;place-items:center;margin:10px auto 12px;box-shadow:0 0 0 10px color-mix(in srgb,var(--a2) 18%,transparent)}
+.mic svg{width:42px;height:42px}
+.mic.on{animation:pulse 1.4s infinite;--lc:var(--a2)}
+.heard{text-align:center;font-size:20px;font-weight:600;line-height:1.6;margin:8px 0}
+.heard .g{color:var(--ok)}.heard .b{color:var(--bad);text-decoration:underline wavy}
+.live{text-align:center;color:var(--mut);min-height:26px}
+.dlg{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.bub{display:flex;gap:10px;align-items:flex-start;max-width:92%}
+.bub.B{align-self:flex-end;flex-direction:row-reverse}
+.bub .who{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--dark);flex:none}
+.bub .txt{background:var(--card);border-radius:20px;padding:10px 14px;font-size:16px}
+.bub.B .txt{background:var(--card2)}
+.bub .txt button{color:var(--a1);vertical-align:middle;margin-left:4px;width:32px;height:32px;display:inline-grid;place-items:center;border-radius:50%}
+.tfq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tfq .seg button{min-width:84px}
+.conj{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.conj label{font-weight:500;color:var(--mut);text-align:right}
+.conj input{font-size:17px;padding:11px 16px}
+.conj input.right{border-color:var(--ok);background:var(--okbg)}.conj input.wrong{border-color:var(--bad);background:var(--badbg)}
+.lft{padding:16px max(16px,calc(50% - 340px)) calc(16px + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--side);border-radius:30px 30px 0 0;transition:background .2s}
+.lft.ok{background:var(--okbg)}.lft.bad{background:var(--badbg)}
+.fb{display:flex;gap:14px;align-items:center;flex:1 1 300px}
+.fb .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--dark);flex:none}
+.fb b{font-weight:600;font-size:20px;display:block;line-height:1.2}
+.lft.ok .fb b{color:var(--ok)}.lft.bad .fb b{color:var(--bad)}
+.fb .sol{font-size:15px}
+.lft .btn{min-width:170px}
+@media(max-width:520px){.lft .btn{width:100%}}
+.res{max-width:520px;margin:5vh auto 0;text-align:center}
+.res h1{font-size:clamp(30px,6vw,42px);margin:18px 0 6px}
+.res .rt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+.res .rt div{border-radius:22px;padding:14px 6px;background:var(--card)}
+.res .rt b{display:block;font-weight:600;font-size:24px}
+.res .rt span{font-size:12.5px;color:var(--mut)}
+canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;backdrop-filter:blur(4px)}
+.modal[hidden]{display:none}
+.mbox{background:var(--side);border-radius:30px;max-width:460px;width:100%;padding:26px;max-height:88vh;overflow:auto;box-shadow:0 30px 70px -20px rgba(0,0,0,.8)}
+.mbox h2{font-size:23px;margin-bottom:8px}
+.mbox .acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.mbox .acts .btn{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:var(--dark);padding:12px 20px;border-radius:99px;font-weight:500;z-index:80;max-width:min(92vw,460px);text-align:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.toast[hidden]{display:none}
+.achpop{display:flex;gap:12px;align-items:center}
+.note{font-size:12.5px;color:var(--mut);margin-top:12px}
+.medal{display:grid;place-items:center;border-radius:16px;color:var(--dark);flex:none}
+.medal svg{width:55%;height:55%}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side"><div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#f4a261"/><path d="M7 27c6 0 7-14 13-14s7 10 13 10" fill="none" stroke="#151515" stroke-width="4.2" stroke-linecap="round"/><circle cx="7" cy="27" r="3.6" fill="#f2c14e" stroke="#151515" stroke-width="2"/><circle cx="33" cy="23" r="3.6" fill="#151515"/></svg><span>Sprachbahn</span></div><nav id="side-nav" aria-label="Main"></nav><div class="foot">German A1–A2 · free, no account needed</div></aside>
+  <header class="topbar"><div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#f4a261"/><path d="M7 27c6 0 7-14 13-14s7 10 13 10" fill="none" stroke="#151515" stroke-width="4.2" stroke-linecap="round"/><circle cx="7" cy="27" r="3.6" fill="#f2c14e" stroke="#151515" stroke-width="2"/><circle cx="33" cy="23" r="3.6" fill="#151515"/></svg><span>Sprachbahn</span></div><div class="stats" id="topstats"></div></header>
+  <main id="view"><p style="padding:40px 0">Loading your course…</p></main>
+  <aside class="rail" id="rail" aria-label="Your progress"></aside>
+</div>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<div id="lesson" class="lesson" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+{
+const UNITS = [];
+const U = (o) => UNITS.push(o);
+
+U({id:1, lvl:"A1", t:"Hallo!", s:"Greetings & introducing yourself", vb:"sein,heißen",
+g:`## Saying hello and goodbye
+German greetings change with the time of day. **Hallo** works almost any time with anyone.
+* Guten Morgen! = Good morning!
+* Guten Tag! = Good day! / Hello! (polite)
+* Guten Abend! = Good evening!
+* Tschüss! = Bye! (informal)
+* Auf Wiedersehen! = Goodbye! (polite)
+## Introducing yourself
+* Ich heiße Anna. = My name is Anna.
+* Ich bin Tom. = I am Tom.
+* Wie heißt du? = What's your name? (informal)
+* Wie heißen Sie? = What's your name? (formal)
+## Two key verbs: sein (to be) and heißen (to be called)
+|# Person | sein | heißen |
+| ich | bin | heiße |
+| du | bist | heißt |
+| er / sie / es | ist | heißt |
+| wir | sind | heißen |
+| ihr | seid | heißt |
+| sie / Sie | sind | heißen |
+> **du** is for friends, family and children. **Sie** (always with a capital S) is the polite form for strangers, shop staff and officials.`,
+v:`hallo|hello
+guten Morgen|good morning
+guten Tag|good day, hello
+guten Abend|good evening
+gute Nacht|good night
+tschüss|bye
+auf Wiedersehen|goodbye
+danke|thank you
+bitte|please
+ja|yes
+nein|no
+ich|I
+du|you (informal)
+Sie|you (formal)
+der Name|name
+die Frau|woman, Mrs
+der Herr|Mr, gentleman
+gut|good
+wie|how
+heißen|to be called`,
+x:`Ich heiße Anna.|My name is Anna.
+Wie heißt du?|What is your name?
+Wie geht es dir?|How are you?
+Mir geht es gut, danke.|I'm fine, thanks.
+Guten Morgen, Frau Müller!|Good morning, Mrs Müller!
+Ich bin Tom.|I am Tom.
+Wie heißen Sie?|What is your name? (formal)
+Und dir?|And you?
+Freut mich!|Nice to meet you!
+Bis morgen!|See you tomorrow!`,
+c:`Ich ___ Anna.|heiße|heißt,heißen
+Wie ___ du?|heißt|heiße,heißen
+Ich ___ Tom.|bin|bist,ist
+Du ___ Lisa.|bist|bin,sind
+Wie heißen ___? (formal)|Sie|du,ich
+Er ___ Max.|ist|bin,sind
+Wir ___ Freunde.|sind|seid,ist
+Wie geht es ___?|dir|du,ich
+___ Morgen!|Guten|Gute,Gut
+Mir geht es ___, danke.|gut|gute,guten`,
+d:`A: Hallo! Ich heiße Lena. Wie heißt du?
+B: Hallo Lena! Ich bin Jonas.
+A: Freut mich, Jonas! Wie geht es dir?
+B: Gut, danke. Und dir?
+A: Auch gut!
+Q: Der Mann heißt Jonas.|T
+Q: Lena geht es schlecht.|F`});
+
+U({id:2, lvl:"A1", t:"Woher kommst du?", s:"Countries, languages & regular verbs", vb:"kommen,wohnen,lernen,sprechen",
+g:`## Regular verbs: one pattern for hundreds of verbs
+Take the infinitive (**wohnen**), remove **-en** to get the stem (**wohn-**), then add the ending:
+|# Person | Ending | wohnen | kommen |
+| ich | -e | wohne | komme |
+| du | -st | wohnst | kommst |
+| er / sie / es | -t | wohnt | kommt |
+| wir | -en | wohnen | kommen |
+| ihr | -t | wohnt | kommt |
+| sie / Sie | -en | wohnen | kommen |
+> Memory trick: **e – st – t – en – t – en**.
+## The verb is always in position 2
+* Ich komme aus Pakistan. = I come from Pakistan.
+* Wo wohnst du? = Where do you live?
+## Yes/no questions start with the verb
+* Sprichst du Deutsch? = Do you speak German?
+* Kommt ihr aus der Schweiz? = Are you from Switzerland?
+> **sprechen** changes its vowel: du **sprichst**, er **spricht**. Only the du and er/sie/es forms change.`,
+v:`kommen|to come
+wohnen|to live (reside)
+sprechen|to speak
+lernen|to learn
+woher|where from
+wo|where
+aus|from, out of
+in|in
+Deutschland|Germany
+Österreich|Austria
+die Schweiz|Switzerland
+Deutsch|German (language)
+Englisch|English
+die Sprache|language
+das Land|country
+die Stadt|city
+er|he
+sie|she, they
+wir|we
+ihr|you (plural, informal)`,
+x:`Woher kommst du?|Where do you come from?
+Ich komme aus Pakistan.|I come from Pakistan.
+Wo wohnst du?|Where do you live?
+Ich wohne in Berlin.|I live in Berlin.
+Sprichst du Deutsch?|Do you speak German?
+Ich spreche ein bisschen Deutsch.|I speak a little German.
+Sie kommt aus Österreich.|She comes from Austria.
+Wir lernen Deutsch.|We are learning German.
+Er wohnt in Hamburg.|He lives in Hamburg.
+Kommt ihr aus der Schweiz?|Do you come from Switzerland?`,
+c:`Ich ___ aus Spanien.|komme|kommst,kommt
+Wo ___ du?|wohnst|wohne,wohnt
+Er ___ in Wien.|wohnt|wohnst,wohnen
+Wir ___ Deutsch.|lernen|lernt,lernst
+Ihr ___ aus Italien.|kommt|kommen,kommst
+Sie (they) ___ in Köln.|wohnen|wohnt,wohnst
+___ kommst du?|Woher|Wo,Wie
+Du ___ gut Deutsch.|sprichst|sprechst,spricht
+Sie (she) ___ Englisch.|spricht|sprecht,sprichst
+Ich wohne ___ München.|in|aus,nach`,
+d:`A: Woher kommst du, Sara?
+B: Ich komme aus Pakistan, aus Lahore.
+A: Und wo wohnst du jetzt?
+B: Jetzt wohne ich in Berlin. Ich lerne Deutsch.
+A: Du sprichst schon sehr gut!
+Q: Sara kommt aus Lahore.|T
+Q: Sara wohnt jetzt in Lahore.|F`});
+
+U({id:3, lvl:"A1", t:"Zahlen & Zeit", s:"Numbers, time & days", vb:"",
+g:`## Numbers 0–20
+| 0 null | 1 eins | 2 zwei | 3 drei |
+| 4 vier | 5 fünf | 6 sechs | 7 sieben |
+| 8 acht | 9 neun | 10 zehn | 11 elf |
+| 12 zwölf | 13 dreizehn | 16 sechzehn | 17 siebzehn |
+## Tens, and numbers like 21
+20 zwanzig, 30 dreißig, 40 vierzig, 50 fünfzig, 60 sechzig, 70 siebzig, 80 achtzig, 90 neunzig, 100 hundert.
+German says the **ones first**: 21 = one-and-twenty.
+* einundzwanzig = 21
+* fünfunddreißig = 35
+## Telling the time
+* Wie spät ist es? = What time is it?
+* Es ist drei Uhr. = It's three o'clock.
+* Es ist Viertel nach drei. = It's quarter past three.
+* Es ist Viertel vor vier. = It's quarter to four.
+> Watch out: **halb vier** means half-way **to** four, so 3:30, not 4:30.
+## Days and times
+* am Montag = on Monday
+* um acht Uhr = at eight o'clock`,
+v:`null|zero
+eins|one
+zwei|two
+drei|three
+vier|four
+fünf|five
+sechs|six
+sieben|seven
+acht|eight
+neun|nine
+zehn|ten
+zwölf|twelve
+zwanzig|twenty
+hundert|hundred
+die Uhr|clock, o'clock
+die Stunde|hour
+die Minute|minute
+der Montag|Monday
+der Freitag|Friday
+der Sonntag|Sunday
+heute|today
+morgen|tomorrow`,
+x:`Wie spät ist es?|What time is it?
+Es ist drei Uhr.|It's three o'clock.
+Es ist halb vier.|It's half past three.
+Der Kurs beginnt um neun Uhr.|The course starts at nine o'clock.
+Am Montag arbeite ich.|I work on Monday.
+Ich bin dreiundzwanzig Jahre alt.|I am twenty-three years old.
+Wie alt bist du?|How old are you?
+Heute ist Freitag.|Today is Friday.
+Es ist Viertel nach acht.|It's quarter past eight.
+Bis Sonntag!|See you on Sunday!`,
+c:`3:30 = Es ist ___ vier.|halb|Viertel,um
+8:15 = Es ist Viertel ___ acht.|nach|vor,um
+7:45 = Es ist Viertel ___ acht.|vor|nach,halb
+21 = ___|einundzwanzig|zwanzigeins,zweiundzwanzig
+16 = ___|sechzehn|sechszehn,sechzig
+70 = ___|siebzig|siebenzig,siebzehn
+Der Film beginnt ___ acht Uhr.|um|am,im
+___ Sonntag schlafe ich lange.|Am|Um,Im
+Wie alt ___ du?|bist|bin,ist
+Ich bin 30 ___ alt.|Jahre|Jahr,Uhr`,
+d:`A: Entschuldigung, wie spät ist es?
+B: Es ist halb neun.
+A: Oh nein! Mein Kurs beginnt um neun Uhr.
+B: Kein Problem, Sie haben noch dreißig Minuten.
+Q: Es ist 8:30 Uhr.|T
+Q: Der Kurs beginnt um zehn Uhr.|F`});
+
+U({id:4, lvl:"A1", t:"Meine Familie", s:"Family, haben & my/your", vb:"haben",
+g:`## haben (to have)
+| ich habe | du hast | er/sie/es hat |
+| wir haben | ihr habt | sie/Sie haben |
+## Every noun has a gender
+**der** (masculine), **die** (feminine), **das** (neuter). Plural is always **die**. Always learn a noun with its article.
+* der Vater, die Mutter, das Kind
+## my and your
+Possessives follow the gender of the noun that comes after them.
+|# | masculine / neuter | feminine / plural |
+| my | mein Vater, mein Kind | meine Mutter, meine Eltern |
+| your | dein Bruder | deine Schwester |
+| his | sein Sohn | seine Tochter |
+| her | ihr Mann | ihre Familie |
+* Das ist meine Schwester. = This is my sister.
+* Ist das dein Sohn? = Is that your son?
+> After **haben**, a masculine noun takes **einen**: Ich habe **einen** Bruder. You'll learn why in unit 5.`,
+v:`die Familie|family
+die Mutter|mother
+der Vater|father
+die Eltern|parents
+der Bruder|brother
+die Schwester|sister
+die Geschwister|siblings
+der Sohn|son
+die Tochter|daughter
+das Kind|child
+die Oma|grandma
+der Opa|grandpa
+der Mann|man, husband
+verheiratet|married
+ledig|single
+haben|to have
+mein|my
+dein|your`,
+x:`Das ist meine Mutter.|This is my mother.
+Ich habe einen Bruder.|I have a brother.
+Hast du Geschwister?|Do you have siblings?
+Mein Vater ist Lehrer.|My father is a teacher.
+Wir haben zwei Kinder.|We have two children.
+Meine Schwester heißt Maria.|My sister is called Maria.
+Ist das dein Sohn?|Is that your son?
+Meine Eltern wohnen in Lahore.|My parents live in Lahore.
+Sie ist verheiratet.|She is married.
+Meine Oma ist achtzig Jahre alt.|My grandma is eighty years old.`,
+c:`Ich ___ eine Schwester.|habe|hast,hat
+___ du Kinder?|Hast|Habe,Hat
+Er ___ zwei Brüder.|hat|habt,hast
+Das ist ___ Vater.|mein|meine,meinen
+Das ist ___ Mutter.|meine|mein,meiner
+Wie heißt ___ Bruder?|dein|deine,du
+Wir ___ einen Hund.|haben|habt,hat
+Ihr ___ ein Auto.|habt|haben,hat
+___ Eltern wohnen in Wien.|Meine|Mein,Meinen
+Das ist ___ Kind.|mein|meine,meiner`,
+d:`A: Ist das ein Foto von deiner Familie?
+B: Ja! Das ist mein Vater und das ist meine Mutter.
+A: Und wer ist das?
+B: Das ist mein Bruder Ali. Er ist zwanzig.
+A: Hast du auch eine Schwester?
+B: Nein, ich habe keine Schwester.
+Q: Ali ist der Bruder.|T
+Q: Die Person hat eine Schwester.|F`});
+
+U({id:5, lvl:"A1", t:"Essen & Trinken", s:"Food, ordering & the accusative", vb:"essen,trinken,möchten,nehmen",
+g:`## Ordering politely with möchten (would like)
+| ich möchte | du möchtest | er/sie/es möchte |
+| wir möchten | ihr möchtet | sie/Sie möchten |
+* Ich möchte einen Kaffee, bitte. = I'd like a coffee, please.
+## The accusative: only masculine changes
+The thing you eat, drink, buy or have is the **object** (accusative). Only masculine words change:
+|# | masculine | feminine | neuter |
+| subject | der / ein / kein | die / eine / keine | das / ein / kein |
+| object | **den / einen / keinen** | die / eine / keine | das / ein / kein |
+* Ich nehme den Fisch. = I'll have the fish.
+* Ich trinke keinen Alkohol. = I don't drink alcohol.
+## Verbs that change their vowel
+|# | essen | nehmen |
+| ich | esse | nehme |
+| du | **isst** | **nimmst** |
+| er/sie/es | **isst** | **nimmt** |
+> **kein** means "no / not a": Ich esse **kein** Fleisch. = I don't eat meat.`,
+v:`das Essen|food, meal
+das Wasser|water
+der Kaffee|coffee
+der Tee|tea
+die Milch|milk
+der Saft|juice
+das Brot|bread
+der Käse|cheese
+das Ei|egg
+der Apfel|apple
+das Fleisch|meat
+der Fisch|fish
+das Gemüse|vegetables
+der Reis|rice
+essen|to eat
+trinken|to drink
+möchten|would like
+lecker|delicious
+die Rechnung|bill`,
+x:`Ich möchte einen Kaffee, bitte.|I'd like a coffee, please.
+Was möchtest du trinken?|What would you like to drink?
+Ich esse gern Reis.|I like eating rice.
+Ich trinke keinen Alkohol.|I don't drink alcohol.
+Das Brot ist sehr lecker.|The bread is very tasty.
+Ich nehme den Fisch.|I'll have the fish.
+Die Rechnung, bitte!|The bill, please!
+Er isst kein Fleisch.|He doesn't eat meat.
+Möchten Sie einen Tee?|Would you like a tea?
+Zum Frühstück esse ich ein Ei.|For breakfast I eat an egg.`,
+c:`Ich möchte ___ Kaffee.|einen|ein,eine
+Ich möchte ___ Wasser.|ein|einen,eine
+Ich esse ___ Apfel.|einen|ein,eine
+Er isst ___ Fleisch.|kein|keinen,keine
+Ich trinke ___ Saft.|keinen|kein,keine
+Was ___ du essen?|möchtest|möchte,möchtet
+Er ___ einen Tee.|möchte|möchtet,möchten
+Du ___ zu viel Schokolade.|isst|esst,esse
+Ich ___ den Fisch.|nehme|nimmst,nimmt
+Sie (she) ___ eine Pizza.|nimmt|nehmt,nehme`,
+d:`A: Guten Tag! Was möchten Sie trinken?
+B: Ich möchte ein Wasser, bitte.
+A: Und was möchten Sie essen?
+B: Ich nehme den Reis mit Gemüse.
+A: Gern. Sonst noch etwas?
+B: Nein, danke.
+Q: Der Gast möchte ein Wasser.|T
+Q: Der Gast nimmt den Fisch.|F`});
+
+U({id:6, lvl:"A1", t:"Meine Wohnung", s:"Home, furniture & der/die/das", vb:"",
+g:`## Guessing der, die or das
+There is no perfect rule, but these patterns help:
+|# die | das | der |
+| -ung, -heit, -keit, -e (often) | -chen, -lein, -um | days, months, seasons |
+| die Wohnung, die Lampe | das Mädchen, das Museum | der Montag, der Mai |
+## es gibt = there is / there are
+**es gibt** is followed by the accusative, so masculine nouns take **einen**.
+* Es gibt einen Balkon. = There is a balcony.
+* Es gibt keine Küche. = There's no kitchen.
+## Describing with sein + adjective
+After sein, the adjective has **no ending**.
+* Die Küche ist klein. = The kitchen is small.
+* Die Zimmer sind hell. = The rooms are bright.
+> To replace a noun, use its gender: der Tisch → **er**, die Lampe → **sie**, das Bett → **es**. Die Lampe ist neu. **Sie** ist schön.`,
+v:`die Wohnung|apartment, flat
+das Haus|house
+das Zimmer|room
+die Küche|kitchen
+das Bad|bathroom
+das Schlafzimmer|bedroom
+der Balkon|balcony
+der Tisch|table
+der Stuhl|chair
+das Bett|bed
+das Sofa|sofa
+der Schrank|wardrobe, cupboard
+die Lampe|lamp
+das Fenster|window
+groß|big
+klein|small
+hell|bright
+teuer|expensive
+billig|cheap
+die Miete|rent`,
+x:`Meine Wohnung hat drei Zimmer.|My flat has three rooms.
+Die Küche ist sehr klein.|The kitchen is very small.
+Es gibt einen Balkon.|There is a balcony.
+Das Schlafzimmer ist hell.|The bedroom is bright.
+Die Miete ist zu teuer.|The rent is too expensive.
+Im Wohnzimmer steht ein Sofa.|There is a sofa in the living room.
+Wo ist das Bad?|Where is the bathroom?
+Das Haus ist alt, aber schön.|The house is old but beautiful.
+Ich suche eine Wohnung.|I'm looking for a flat.
+Der Tisch ist neu.|The table is new.`,
+c:`___ Tisch ist groß.|Der|Die,Das
+___ Lampe ist neu.|Die|Der,Das
+___ Zimmer ist klein.|Das|Der,Die
+___ Mädchen spielt.|Das|Die,Der
+___ Wohnung ist hell.|Die|Der,Das
+Es gibt ___ Balkon.|einen|ein,eine
+Es gibt ___ Küche.|eine|einen,ein
+Das Sofa ist neu. ___ ist bequem.|Es|Er,Sie
+Die Wohnung ist nicht groß, sie ist ___.|klein|teuer,hell
+Die Stühle ___ neu.|sind|ist,seid`,
+d:`A: Wie ist deine neue Wohnung?
+B: Sie ist super! Sie hat zwei Zimmer und einen Balkon.
+A: Ist sie teuer?
+B: Nein, die Miete ist nicht so hoch. Aber die Küche ist sehr klein.
+Q: Die Wohnung hat einen Balkon.|T
+Q: Die Küche ist groß.|F`});
+
+U({id:7, lvl:"A1", t:"Mein Tag", s:"Daily routine & separable verbs", vb:"schlafen,arbeiten,fahren",
+g:`## Separable verbs split in two
+Some verbs have a prefix that jumps to the **end** of the sentence.
+|# Infinitive | Sentence |
+| aufstehen (get up) | Ich stehe um 7 Uhr **auf**. |
+| einkaufen (shop) | Wir kaufen am Samstag **ein**. |
+| anrufen (call) | Ich rufe dich **an**. |
+| fernsehen (watch TV) | Er sieht jeden Abend **fern**. |
+## Time first? The verb stays second
+Starting with a time phrase is very natural in German. The subject then moves **after** the verb.
+* Ich frühstücke um acht. = I have breakfast at eight.
+* Um acht frühstücke ich. = At eight I have breakfast.
+## How often?
+immer (always) · oft (often) · manchmal (sometimes) · nie (never)
+> **arbeiten** adds an extra e: du arbeit**e**st, er arbeit**e**t. **schlafen** and **fahren** get an umlaut: du schläfst, er fährt.`,
+v:`aufstehen|to get up
+frühstücken|to have breakfast
+arbeiten|to work
+einkaufen|to go shopping
+kochen|to cook
+fernsehen|to watch TV
+anrufen|to call (phone)
+schlafen|to sleep
+der Morgen|morning
+der Mittag|midday
+der Abend|evening
+die Nacht|night
+früh|early
+spät|late
+immer|always
+oft|often
+manchmal|sometimes
+nie|never
+dann|then
+danach|afterwards`,
+x:`Ich stehe um sieben Uhr auf.|I get up at seven o'clock.
+Um acht Uhr frühstücke ich.|At eight o'clock I have breakfast.
+Dann fahre ich zur Arbeit.|Then I go to work.
+Am Abend sehe ich fern.|In the evening I watch TV.
+Ich rufe meine Mutter an.|I'm calling my mother.
+Am Samstag kaufe ich ein.|On Saturday I go shopping.
+Manchmal koche ich mit Freunden.|Sometimes I cook with friends.
+Er steht nie früh auf.|He never gets up early.
+Wann stehst du auf?|When do you get up?
+Danach schlafe ich.|Afterwards I sleep.`,
+c:`Ich ___ um sechs Uhr auf.|stehe|aufstehe,steht
+Er ruft seine Freundin ___.|an|auf,ein
+Wir kaufen am Montag ___.|ein|an,aus
+Am Abend ___ ich fern.|sehe|siehst,sieht
+Um 7 Uhr ___ ich.|frühstücke|frühstückst,frühstückt
+Heute ___ ich lange.|schlafe|schläft,schläfst
+Du ___ zu viel.|schläfst|schlafst,schläft
+Morgen ___ ich nicht.|arbeite|arbeitest,arbeitet
+Er ___ jeden Tag.|arbeitet|arbeitt,arbeiten
+Du ___ mit dem Bus.|fährst|fahrst,fährt`,
+d:`A: Wann stehst du auf?
+B: Ich stehe um sechs Uhr auf. Dann frühstücke ich.
+A: So früh! Und wann arbeitest du?
+B: Von acht bis vier. Am Abend koche ich und sehe fern.
+Q: Die Person steht um sechs Uhr auf.|T
+Q: Die Person arbeitet am Abend.|F`});
+
+U({id:8, lvl:"A1", t:"In der Stadt", s:"Places, directions & transport", vb:"gehen,fahren",
+g:`## Asking the way
+* Wo ist der Bahnhof? = Where is the train station?
+* Wie komme ich zum Bahnhof? = How do I get to the station?
+## zum or zur?
+**zu** + article melts together: **zum** = zu dem (der / das words), **zur** = zu der (die words).
+|# der Bahnhof | das Kino | die Post |
+| zum Bahnhof | zum Kino | zur Post |
+## Transport: mit + dem / der
+* mit dem Bus, mit dem Auto, mit dem Fahrrad
+* mit der U-Bahn, mit der Straßenbahn
+* zu Fuß = on foot
+## Giving directions (polite imperative)
+Verb first, then **Sie**: Gehen Sie geradeaus! Fahren Sie links!
+- links = left, rechts = right, geradeaus = straight ahead
+> **gehen** means going on foot. For any vehicle, use **fahren** (du fährst, er fährt).`,
+v:`der Bahnhof|train station
+die Post|post office
+die Bank|bank
+der Supermarkt|supermarket
+die Apotheke|pharmacy
+das Kino|cinema
+das Museum|museum
+die Haltestelle|(bus) stop
+die Straße|street
+der Bus|bus
+die U-Bahn|underground, subway
+das Auto|car
+das Fahrrad|bicycle
+links|left
+rechts|right
+geradeaus|straight ahead
+weit|far
+nah|near
+fahren|to drive, to go (by vehicle)
+gehen|to go, to walk`,
+x:`Wo ist der Bahnhof?|Where is the train station?
+Wie komme ich zur Post?|How do I get to the post office?
+Gehen Sie geradeaus und dann links.|Go straight ahead and then left.
+Die Apotheke ist rechts.|The pharmacy is on the right.
+Ich fahre mit dem Bus.|I'm going by bus.
+Ist das weit?|Is that far?
+Nein, das ist ganz nah.|No, it's very close.
+Wir gehen heute ins Kino.|We're going to the cinema today.
+Entschuldigung, gibt es hier eine Bank?|Excuse me, is there a bank here?
+Er fährt mit dem Fahrrad zur Arbeit.|He cycles to work.`,
+c:`Wie komme ich ___ Bahnhof?|zum|zur,zu
+Wie komme ich ___ Apotheke?|zur|zum,zu
+Ich fahre mit ___ Bus.|dem|der,den
+Ich fahre mit ___ U-Bahn.|der|dem,die
+___ Sie geradeaus!|Gehen|Geht,Gehst
+Du ___ mit dem Auto.|fährst|fahrst,fährt
+Er ___ zu Fuß.|geht|gehst,gehe
+Das Kino ist nicht weit, es ist ___.|nah|links,groß
+Wir gehen ___ Kino.|ins|im,in
+Ich gehe ___ Fuß.|zu|mit,auf`,
+d:`A: Entschuldigung, wo ist der Bahnhof?
+B: Gehen Sie geradeaus und dann die zweite Straße rechts.
+A: Ist das weit?
+B: Nein, nur fünf Minuten zu Fuß.
+A: Vielen Dank!
+Q: Der Bahnhof ist weit.|F
+Q: Man geht die zweite Straße rechts.|T`});
+
+U({id:9, lvl:"A1", t:"Freizeit", s:"Hobbies, gern & können / wollen", vb:"können,wollen,lesen,spielen",
+g:`## Saying what you like doing: gern
+Add **gern** after the verb. **lieber** = prefer, **am liebsten** = like most of all.
+* Ich spiele gern Fußball. = I like playing football.
+* Ich lese lieber. = I prefer reading.
+* Am liebsten schwimme ich. = I like swimming best.
+## Modal verbs: können (can) and wollen (want)
+|# | können | wollen |
+| ich | kann | will |
+| du | kannst | willst |
+| er/sie/es | kann | will |
+| wir | können | wollen |
+| ihr | könnt | wollt |
+| sie/Sie | können | wollen |
+## The sentence bracket
+The modal verb is in position 2. The main verb goes to the **end** in the infinitive.
+* Ich kann gut schwimmen. = I can swim well.
+* Am Wochenende will ich reisen. = At the weekend I want to travel.
+> **ich will** means "I want", not "I will". It can sound pushy. For polite wishes use **ich möchte**.`,
+v:`das Hobby|hobby
+die Freizeit|free time
+spielen|to play
+lesen|to read
+schwimmen|to swim
+tanzen|to dance
+singen|to sing
+reisen|to travel
+der Sport|sport
+der Fußball|football
+die Musik|music
+das Buch|book
+der Film|film
+das Spiel|game
+gern|gladly, like to
+können|can, to be able to
+wollen|to want
+das Wochenende|weekend
+zusammen|together`,
+x:`Ich spiele gern Fußball.|I like playing football.
+Was machst du in deiner Freizeit?|What do you do in your free time?
+Ich lese lieber Bücher.|I prefer reading books.
+Kannst du schwimmen?|Can you swim?
+Ich kann nicht gut tanzen.|I can't dance well.
+Am Wochenende will ich reisen.|At the weekend I want to travel.
+Wir hören zusammen Musik.|We listen to music together.
+Sie singt sehr gern.|She loves singing.
+Willst du ins Kino gehen?|Do you want to go to the cinema?
+Mein Hobby ist Kochen.|My hobby is cooking.`,
+c:`Ich ___ gut schwimmen.|kann|kannst,könnt
+___ du Gitarre spielen?|Kannst|Kann,Könnt
+Er ___ Deutsch lernen.|will|willst,wollt
+Wir ___ heute tanzen.|wollen|wollt,will
+Ich kann gut ___.|kochen|koche,kocht
+Sie ___ gern Bücher.|liest|lest,lese
+Ich spiele ___ Tennis als Fußball.|lieber|gern,am liebsten
+___ liebsten schwimme ich.|Am|Im,Um
+Ihr ___ sehr gut singen.|könnt|kann,können
+Ich ___ am Wochenende reisen.|will|willst,wollt`,
+d:`A: Was machst du am Wochenende?
+B: Ich spiele Fußball. Kannst du auch Fußball spielen?
+A: Nein, nicht gut. Ich schwimme lieber.
+B: Dann gehen wir zusammen schwimmen!
+Q: B spielt am Wochenende Fußball.|T
+Q: A spielt sehr gut Fußball.|F`});
+
+U({id:10, lvl:"A1", t:"Einkaufen", s:"Clothes, colours & prices", vb:"tragen,kaufen",
+g:`## Asking about prices
+* Was kostet die Jacke? = How much is the jacket? (one thing → kostet)
+* Was kosten die Schuhe? = How much are the shoes? (plural → kosten)
+## Do you like it? gefallen
+In German, the thing **pleases you**. The thing is the subject; you are **mir / dir**.
+* Die Jacke gefällt mir. = I like the jacket.
+* Die Schuhe gefallen mir. = I like the shoes.
+* Wie gefällt dir das Kleid? = How do you like the dress?
+## this one: dieser
+dieser works like der: **dieser** Pullover, **diese** Jacke, **dieses** Kleid, **diese** Schuhe. As an object, masculine becomes **diesen**.
+* Ich nehme diesen Pullover. = I'll take this sweater.
+## Colours
+rot · blau · grün · gelb · schwarz · weiß · grau · braun
+> **tragen** (to wear) changes: du trägst, er trägt.`,
+v:`die Kleidung|clothes
+die Hose|trousers
+das Hemd|shirt
+das Kleid|dress
+die Jacke|jacket
+der Schuh|shoe
+der Pullover|sweater
+die Größe|size
+der Preis|price
+das Geld|money
+kosten|to cost
+kaufen|to buy
+tragen|to wear, to carry
+rot|red
+blau|blue
+schwarz|black
+weiß|white
+grün|green
+der Euro|euro`,
+x:`Was kostet die Jacke?|How much is the jacket?
+Die Schuhe kosten fünfzig Euro.|The shoes cost fifty euros.
+Ich suche eine Hose in Größe M.|I'm looking for trousers in size M.
+Wie gefällt dir das Kleid?|How do you like the dress?
+Der Pullover gefällt mir gut.|I really like the sweater.
+Haben Sie das auch in Blau?|Do you have that in blue too?
+Das Hemd ist zu groß.|The shirt is too big.
+Ich nehme diese Schuhe.|I'll take these shoes.
+Kann ich mit Karte bezahlen?|Can I pay by card?
+Sie trägt eine schwarze Jacke.|She's wearing a black jacket.`,
+c:`Was ___ das Hemd?|kostet|kosten,kostest
+Was ___ die Schuhe?|kosten|kostet,koste
+Die Jacke gefällt ___.|mir|mich,ich
+Die Schuhe ___ mir.|gefallen|gefällt,gefallt
+Ich kaufe ___ Pullover.|diesen|dieser,dieses
+___ Kleid ist schön.|Dieses|Dieser,Diese
+Er ___ eine Brille.|trägt|tragt,trägst
+Welche ___ haben Sie? – M.|Größe|Preis,Geld
+Kann ich mit Karte ___?|bezahlen|bezahle,bezahlt
+Die Hose ist nicht billig, sie ist ___.|teuer|klein,rot`,
+d:`A: Guten Tag, ich suche einen Pullover.
+B: Welche Größe brauchen Sie?
+A: Größe L. Haben Sie ihn in Grün?
+B: Ja, hier. Er kostet vierzig Euro.
+A: Super, der gefällt mir. Ich nehme ihn!
+Q: Der Pullover kostet vierzig Euro.|T
+Q: Die Person sucht eine Jacke.|F`});
+
+U({id:11, lvl:"A1", t:"Gesundheit", s:"Body, the doctor & müssen / dürfen", vb:"müssen,dürfen,sollen",
+g:`## Saying what hurts
+* Mein Kopf tut weh. = My head hurts.
+* Meine Füße tun weh. = My feet hurt. (plural → tun)
+* Ich habe Kopfschmerzen. = I have a headache.
+## müssen (must), dürfen (may), sollen (should)
+|# | müssen | dürfen | sollen |
+| ich | muss | darf | soll |
+| du | musst | darfst | sollst |
+| er/sie/es | muss | darf | soll |
+| wir | müssen | dürfen | sollen |
+| ihr | müsst | dürft | sollt |
+| sie/Sie | müssen | dürfen | sollen |
+> Trap: **nicht müssen** = don't have to. **nicht dürfen** = must not (forbidden).
+## Giving advice: the du-imperative
+Take the du form and drop **-st**: du trinkst → **Trink!** du nimmst → **Nimm!**
+* Trink viel Wasser! = Drink lots of water!
+* Nimm diese Tablette! = Take this pill!`,
+v:`der Kopf|head
+der Bauch|stomach, belly
+der Rücken|back
+der Hals|throat, neck
+das Bein|leg
+der Arm|arm
+die Hand|hand
+der Fuß|foot
+das Auge|eye
+krank|sick
+gesund|healthy
+der Arzt|doctor
+die Tablette|pill
+das Fieber|fever
+die Schmerzen|pain
+der Termin|appointment
+müssen|must, to have to
+dürfen|may, to be allowed to
+wehtun|to hurt`,
+x:`Ich bin krank.|I'm sick.
+Mein Kopf tut weh.|My head hurts.
+Ich habe Bauchschmerzen.|I have a stomach ache.
+Ich brauche einen Termin.|I need an appointment.
+Sie müssen im Bett bleiben.|You must stay in bed.
+Nimm diese Tablette!|Take this pill!
+Du darfst nicht rauchen.|You must not smoke.
+Ich habe Fieber.|I have a fever.
+Trink viel Wasser!|Drink a lot of water!
+Gute Besserung!|Get well soon!`,
+c:`Ich ___ zum Arzt gehen.|muss|musst,müssen
+Du ___ viel schlafen.|musst|muss,müsst
+Hier ___ man nicht rauchen.|darf|darfst,dürfen
+Mein Bein ___ weh.|tut|tun,tust
+Meine Füße ___ weh.|tun|tut,tust
+___ viel Wasser!|Trink|Trinkst,Trinkt
+___ die Tablette!|Nimm|Nehm,Nimmst
+Was ___ ich tun, Doktor?|soll|sollst,sollen
+Ich habe ___.|Kopfschmerzen|Kopf weh,krank
+Wir ___ heute nicht arbeiten.|müssen|muss,müsst`,
+d:`A: Guten Tag. Was fehlt Ihnen?
+B: Ich habe Halsschmerzen und Fieber.
+A: Sie haben eine Erkältung. Sie müssen viel trinken und im Bett bleiben.
+B: Darf ich arbeiten?
+A: Nein, bitte bleiben Sie drei Tage zu Hause.
+Q: Die Person hat Fieber.|T
+Q: Die Person darf morgen arbeiten.|F`});
+
+U({id:12, lvl:"A1", t:"Was hast du gemacht?", s:"Talking about the past: Perfekt", vb:"",
+g:`## The Perfekt: everyday past tense
+Spoken German uses the Perfekt for almost everything in the past. It has two parts:
+**haben / sein** (position 2) + **past participle** (at the end).
+* Ich habe Fußball gespielt. = I played football.
+* Ich bin ins Kino gegangen. = I went to the cinema.
+## Building the participle
+|# Type | Rule | Examples |
+| regular | ge- + stem + -t | machen → gemacht, kaufen → gekauft |
+| irregular | ge- + stem + -en (stem may change) | essen → gegessen, trinken → getrunken |
+## haben or sein?
+Most verbs use **haben**. Verbs of **movement from A to B** or **change of state** use **sein**: gehen, fahren, kommen, fliegen, aufstehen, bleiben.
+* Sie ist nach Berlin gefahren. = She went to Berlin.
+## war and hatte
+For **sein** and **haben** themselves, Germans usually say **war** (was) and **hatte** (had).
+* Ich war krank. = I was sick.
+* Ich hatte keine Zeit. = I had no time.`,
+v:`gestern|yesterday
+letzte Woche|last week
+gemacht|done, made
+gekauft|bought
+gespielt|played
+gearbeitet|worked
+gegessen|eaten
+getrunken|drunk
+gesehen|seen
+gelesen|read (past)
+geschlafen|slept
+gegangen|gone
+gefahren|driven, gone
+gekommen|come
+war|was
+hatte|had`,
+x:`Was hast du gestern gemacht?|What did you do yesterday?
+Ich habe Fußball gespielt.|I played football.
+Wir haben Pizza gegessen.|We ate pizza.
+Ich bin ins Kino gegangen.|I went to the cinema.
+Er hat einen Film gesehen.|He watched a film.
+Sie ist nach Berlin gefahren.|She went to Berlin.
+Ich war gestern krank.|I was sick yesterday.
+Hast du gut geschlafen?|Did you sleep well?
+Letzte Woche hatte ich viel Arbeit.|Last week I had a lot of work.
+Wir haben lange gearbeitet.|We worked for a long time.`,
+c:`Ich ___ einen Kuchen gekauft.|habe|bin,hat
+Er ___ nach Hause gegangen.|ist|hat,sind
+Wir haben Tee ___.|getrunken|trinken,getrinkt
+Hast du das Buch ___?|gelesen|gelest,lesen
+Sie sind nach Wien ___.|gefahren|gefährt,fahren
+Ich habe gestern viel ___.|gearbeitet|gearbeit,arbeitet
+Gestern ___ ich müde.|war|bin,hatte
+Wir ___ keine Zeit.|hatten|waren,hattet
+Was hast du ___?|gemacht|gemachen,macht
+Ihr ___ spät gekommen.|seid|habt,sind`,
+d:`A: Was hast du am Wochenende gemacht?
+B: Am Samstag habe ich gearbeitet. Am Sonntag bin ich ins Kino gegangen.
+A: Welchen Film hast du gesehen?
+B: Eine Komödie. Sie war sehr lustig!
+Q: B hat am Samstag gearbeitet.|T
+Q: Der Film war langweilig.|F`});
+
+U({id:13, lvl:"A2", t:"Erlebnisse", s:"More Perfekt: trips & experiences", vb:"",
+g:`## Separable verbs in the Perfekt
+The **ge-** goes between the prefix and the verb.
+|# Infinitive | Participle |
+| aufstehen | auf**ge**standen |
+| einkaufen | ein**ge**kauft |
+| anrufen | an**ge**rufen |
+| fernsehen | fern**ge**sehen |
+## No ge- at all
+Verbs ending in **-ieren**, and verbs starting with **be-, ver-, er-, ent-**, never take ge-.
+| studieren → studiert | besuchen → besucht |
+| passieren → passiert | verstehen → verstanden |
+| telefonieren → telefoniert | erzählen → erzählt |
+## Common verbs with sein
+gehen → ist gegangen · fahren → ist gefahren · fliegen → ist geflogen · kommen → ist gekommen · bleiben → ist geblieben · passieren → ist passiert · aufstehen → ist aufgestanden
+* Was ist passiert? = What happened?
+* Wir sind zwei Wochen geblieben. = We stayed for two weeks.`,
+v:`aufgestanden|got up
+eingekauft|shopped
+angerufen|called (phone)
+ferngesehen|watched TV
+besucht|visited
+verstanden|understood
+vergessen|forgotten
+erzählt|told
+studiert|studied
+passiert|happened
+geblieben|stayed
+geflogen|flown
+geschrieben|written
+getroffen|met
+der Urlaub|holiday
+die Reise|trip, journey
+das Erlebnis|experience`,
+x:`Ich bin heute früh aufgestanden.|I got up early today.
+Wir haben am Samstag eingekauft.|We went shopping on Saturday.
+Hast du deine Oma besucht?|Did you visit your grandma?
+Ich habe die Frage nicht verstanden.|I didn't understand the question.
+Was ist passiert?|What happened?
+Er hat mich gestern angerufen.|He called me yesterday.
+Wir sind zwei Wochen in Spanien geblieben.|We stayed in Spain for two weeks.
+Ich habe meinen Schlüssel vergessen.|I forgot my key.
+Sie hat in Wien Medizin studiert.|She studied medicine in Vienna.
+Im Urlaub sind wir nach Italien geflogen.|On holiday we flew to Italy.`,
+c:`Ich habe gestern ___.|eingekauft|geeinkauft,einkauft
+Er ist um sechs ___.|aufgestanden|aufgesteht,geaufstanden
+Wir haben unsere Freunde ___.|besucht|gebesucht,besuchen
+Sie hat drei Jahre in Berlin ___.|studiert|gestudiert,studieren
+Was ___ passiert?|ist|hat,sind
+Ich ___ zu Hause geblieben.|bin|habe,hat
+Hast du ihn ___?|angerufen|angeruft,geanrufen
+Ich habe dir eine E-Mail ___.|geschrieben|geschreibt,schreiben
+Wir ___ nach Paris geflogen.|sind|haben,seid
+Gestern habe ich lange ___.|ferngesehen|gefernsehen,fernsehen`,
+d:`A: Wie war dein Urlaub?
+B: Toll! Wir sind nach Spanien geflogen und zwei Wochen am Meer geblieben.
+A: Was habt ihr gemacht?
+B: Wir sind viel geschwommen und haben jeden Abend Fisch gegessen.
+Q: B war in Spanien.|T
+Q: Sie sind nur eine Woche geblieben.|F`});
+
+U({id:14, lvl:"A2", t:"Früher", s:"Childhood & the simple past (Präteritum)", vb:"sein (Prät.),haben (Prät.),können (Prät.),müssen (Prät.)",
+g:`## war and hatte
+|# | sein | haben |
+| ich | war | hatte |
+| du | warst | hattest |
+| er/sie/es | war | hatte |
+| wir | waren | hatten |
+| ihr | wart | hattet |
+| sie/Sie | waren | hatten |
+## Modal verbs in the past
+Drop the umlaut, add **-te**: können → konn**te**, müssen → muss**te**, dürfen → durf**te**, wollen → woll**te**, sollen → soll**te**.
+* Als Kind konnte ich nicht schwimmen. = As a child I couldn't swim.
+* Wir mussten früh ins Bett. = We had to go to bed early.
+> In speech, Germans say **war, hatte** and the modal past forms instead of the Perfekt. Other verbs (wohnte, spielte…) are used mainly in writing and stories.
+## Useful time words
+früher (in the past) · damals (back then) · als Kind (as a child)`,
+v:`die Kindheit|childhood
+früher|in the past, formerly
+damals|back then
+jung|young
+als Kind|as a child
+konnte|could
+musste|had to
+wollte|wanted
+durfte|was allowed to
+sollte|was supposed to
+die Schule|school
+der Lehrer|teacher
+der Freund|friend
+das Spielzeug|toy
+streng|strict
+glücklich|happy`,
+x:`Als Kind war ich sehr schüchtern.|As a child I was very shy.
+Früher hatte ich einen Hund.|I used to have a dog.
+Ich konnte nicht schwimmen.|I couldn't swim.
+Wir mussten früh ins Bett gehen.|We had to go to bed early.
+Er wollte Pilot werden.|He wanted to become a pilot.
+Wir durften nicht fernsehen.|We weren't allowed to watch TV.
+Meine Lehrerin war sehr streng.|My teacher was very strict.
+Damals wohnten wir auf dem Land.|Back then we lived in the countryside.
+Wo warst du gestern?|Where were you yesterday?
+Ich hatte keine Zeit.|I had no time.`,
+c:`Gestern ___ ich krank.|war|bin,wurde
+Wo ___ du?|warst|war,wart
+Wir ___ viel Spaß.|hatten|hattet,hatte
+Als Kind ___ ich nicht schwimmen.|konnte|kann,könnte
+Ich ___ gestern lange arbeiten.|musste|muss,müsste
+Er ___ Arzt werden.|wollte|will,wolltet
+Wir ___ nicht laut sein.|durften|dürfen,durfte
+Ihr ___ sehr müde.|wart|warst,waren
+Du ___ recht.|hattest|hatte,hattet
+Früher ___ ich in Köln.|wohnte|wohne,gewohnt`,
+d:`A: Wo hast du als Kind gewohnt?
+B: In einem kleinen Dorf. Wir hatten einen großen Garten.
+A: Was wolltest du werden?
+B: Ich wollte Tierärztin werden. Aber ich konnte kein Blut sehen!
+Q: B hat in einer großen Stadt gewohnt.|F
+Q: B wollte Tierärztin werden.|T`});
+
+U({id:15, lvl:"A2", t:"Der Dativ", s:"Gifts, help & the dative case", vb:"helfen,geben",
+g:`## The dative: "to / for someone"
+The person who **receives** something is in the dative.
+|# | masc. | fem. | neuter | plural |
+| nominative | der / ein | die / eine | das / ein | die |
+| accusative | den / einen | die / eine | das / ein | die |
+| **dative** | **dem / einem** | **der / einer** | **dem / einem** | **den** (+n) |
+* Ich gebe dem Kind einen Apfel. = I give the child an apple.
+* Ich schenke meiner Mutter Blumen. = I give my mother flowers.
+## Dative pronouns
+| ich → mir | du → dir | er → ihm | sie → ihr |
+| wir → uns | ihr → euch | sie → ihnen | Sie → Ihnen |
+## Verbs that always take the dative
+helfen · danken · gefallen · gehören · schmecken · passen
+* Kannst du mir helfen? = Can you help me?
+* Das Buch gehört dem Lehrer. = The book belongs to the teacher.
+> Prepositions **mit, nach, bei, von, zu, aus, seit** are always followed by the dative: mit **meinen** Freunden.`,
+v:`schenken|to give (as a gift)
+geben|to give
+helfen|to help
+danken|to thank
+gehören|to belong to
+gefallen|to please, to like
+schmecken|to taste
+zeigen|to show
+das Geschenk|gift
+der Geburtstag|birthday
+die Blume|flower
+mir|(to) me
+dir|(to) you
+ihm|(to) him
+ihr|(to) her
+uns|(to) us
+ihnen|(to) them`,
+x:`Ich schenke meiner Mutter Blumen.|I'm giving my mother flowers.
+Kannst du mir helfen?|Can you help me?
+Das Buch gehört dem Lehrer.|The book belongs to the teacher.
+Die Suppe schmeckt mir nicht.|I don't like the soup.
+Ich gebe dem Kind einen Apfel.|I give the child an apple.
+Wir danken Ihnen für die Hilfe.|We thank you for the help.
+Zeig mir bitte das Foto!|Please show me the photo!
+Was schenkst du deinem Bruder zum Geburtstag?|What are you giving your brother for his birthday?
+Die Jacke gefällt ihr sehr.|She really likes the jacket.
+Ich fahre mit meinen Freunden.|I'm going with my friends.`,
+c:`Ich helfe ___ Mann.|dem|den,der
+Ich helfe ___ Frau.|der|die,dem
+Das Auto gehört ___ Kind.|dem|das,den
+Ich schenke ___ Vater ein Buch.|meinem|meinen,mein
+Er gibt ___ Schwester das Geld.|seiner|seine,seinem
+Kannst du ___ helfen?|mir|mich,ich
+Wie geht es ___? (him)|ihm|ihn,er
+Das Essen schmeckt ___.|uns|wir,unser
+Ich spiele mit ___ Kindern.|den|die,der
+Ich danke ___. (you, informal)|dir|dich,du`,
+d:`A: Morgen hat meine Schwester Geburtstag. Was soll ich ihr schenken?
+B: Gefallen ihr Bücher?
+A: Ja, sie liest sehr gern.
+B: Dann schenk ihr doch einen Roman!
+A: Gute Idee! Hilfst du mir beim Aussuchen?
+Q: Die Schwester liest nicht gern.|F
+Q: B findet ein Buch eine gute Idee.|T`});
+
+U({id:16, lvl:"A2", t:"Wo oder wohin?", s:"Two-way prepositions & stellen / stehen", vb:"",
+g:`## Two-way prepositions
+**in, an, auf, über, unter, vor, hinter, neben, zwischen** can take dative **or** accusative.
+|# Question | Case | Example |
+| **Wo?** (location) | dative | Das Buch liegt **auf dem** Tisch. |
+| **Wohin?** (direction) | accusative | Ich lege das Buch **auf den** Tisch. |
+* Wir sind im Park. = We are in the park.
+* Wir gehen in den Park. = We're going into the park.
+## Position verbs come in pairs
+|# Wohin? (action, + acc.) | Wo? (result, + dat.) |
+| stellen (put upright) | stehen (stand) |
+| legen (lay down) | liegen (lie) |
+| hängen (hang up) | hängen (hang) |
+| setzen (sit someone down) | sitzen (sit) |
+> **im** = in dem, **ins** = in das, **am** = an dem, **ans** = an das.`,
+v:`stellen|to put (upright)
+stehen|to stand
+legen|to lay, to put down
+liegen|to lie
+hängen|to hang
+sitzen|to sit
+auf|on (top of)
+unter|under
+neben|next to
+hinter|behind
+vor|in front of
+zwischen|between
+über|above, over
+an|at, on (a side)
+die Wand|wall
+das Regal|shelf
+der Boden|floor
+der Kühlschrank|fridge`,
+x:`Das Buch liegt auf dem Tisch.|The book is lying on the table.
+Ich lege das Buch auf den Tisch.|I'm putting the book on the table.
+Die Lampe steht neben dem Sofa.|The lamp is next to the sofa.
+Stell die Flasche in den Kühlschrank!|Put the bottle in the fridge!
+Das Bild hängt an der Wand.|The picture is hanging on the wall.
+Die Katze schläft unter dem Bett.|The cat is sleeping under the bed.
+Wir gehen in den Park.|We're going into the park.
+Wir sind im Park.|We are in the park.
+Das Auto steht vor dem Haus.|The car is in front of the house.
+Das Café ist zwischen der Bank und der Post.|The café is between the bank and the post office.`,
+c:`Das Buch liegt auf ___ Tisch.|dem|den,der
+Ich lege das Buch auf ___ Tisch.|den|dem,der
+Ich gehe in ___ Küche.|die|der,den
+Ich bin in ___ Küche.|der|die,dem
+Das Bild hängt an ___ Wand.|der|die,den
+Ich hänge das Bild an ___ Wand.|die|der,dem
+Die Flasche ___ auf dem Tisch.|steht|stellt,stellen
+Ich ___ die Flasche auf den Tisch.|stelle|stehe,steht
+Wir fahren ___ Stadt. (into)|in die|in der,im
+Wo ___ meine Brille?|liegt|legt,legen`,
+d:`A: Wo ist mein Handy? Ich finde es nicht!
+B: Hast du es auf den Schreibtisch gelegt?
+A: Nein, da liegt es nicht.
+B: Schau mal in der Küche. Es liegt neben dem Kühlschrank!
+Q: Das Handy liegt auf dem Schreibtisch.|F
+Q: Das Handy ist in der Küche.|T`});
+
+U({id:17, lvl:"A2", t:"Weil, dass, wenn", s:"Connecting ideas with subordinate clauses", vb:"wissen",
+g:`## Subordinate clauses send the verb to the end
+After **weil, dass, wenn, ob, als, obwohl**, the conjugated verb goes to the **end** of that part, and a comma separates the clauses.
+* Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.
+* Ich glaube, dass er krank ist. = I think that he is sick.
+|# Word | Meaning | Use |
+| weil | because | reason |
+| dass | that | after glauben, wissen, hoffen, sagen |
+| wenn | if / whenever | conditions, repeated events |
+| als | when | one event in the past |
+| ob | whether / if | yes/no questions inside a sentence |
+| obwohl | although | contrast |
+## weil vs. denn
+**denn** also means because, but the word order stays normal: Ich bleibe zu Hause, **denn** ich **bin** krank.
+## Starting with the subordinate clause
+The whole clause counts as position 1, so the main verb comes straight after the comma: **Wenn** es regnet, **bleibe** ich zu Hause.
+> **deshalb** (that's why) is not a subordinating word. It sits in position 1 and the verb follows it: Ich bin müde, **deshalb gehe** ich ins Bett.`,
+v:`weil|because
+dass|that
+wenn|if, when(ever)
+ob|whether
+als|when (past)
+obwohl|although
+denn|because
+deshalb|that's why, so
+trotzdem|anyway, nevertheless
+glauben|to believe, to think
+wissen|to know
+hoffen|to hope
+meinen|to think, to mean
+sicher|sure
+vielleicht|maybe`,
+x:`Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.|I'm learning German because I want to work in Germany.
+Ich glaube, dass er krank ist.|I think that he is sick.
+Wenn es regnet, bleibe ich zu Hause.|If it rains, I stay at home.
+Weißt du, ob sie heute kommt?|Do you know if she's coming today?
+Als ich klein war, wohnte ich in Lahore.|When I was little, I lived in Lahore.
+Ich komme nicht, weil ich keine Zeit habe.|I'm not coming because I have no time.
+Ich hoffe, dass du bald gesund bist.|I hope that you'll be well soon.
+Obwohl es kalt ist, gehen wir spazieren.|Although it's cold, we're going for a walk.
+Ich bin müde, deshalb gehe ich ins Bett.|I'm tired, so I'm going to bed.
+Wenn ich Zeit habe, lese ich ein Buch.|When I have time, I read a book.`,
+c:`Ich bleibe zu Hause, weil ich krank ___.|bin|ist,sein
+Ich weiß, dass du müde ___.|bist|bin,sein
+___ ich Kind war, spielte ich viel.|Als|Wenn,Ob
+___ ich Zeit habe, rufe ich dich an.|Wenn|Als,Ob
+Weißt du, ___ der Bus pünktlich ist?|ob|dass,wenn
+Er sagt, ___ er morgen kommt.|dass|ob,weil
+Ich lerne viel, ___ ich die Prüfung bestehen will.|weil|denn,deshalb
+Es regnet, ___ bleiben wir zu Hause.|deshalb|weil,dass
+Wenn ich Geld habe, ___ ein Auto.|kaufe ich|ich kaufe,kaufe
+Ich komme heute nicht, ___ ich muss arbeiten.|denn|weil,dass`,
+d:`A: Kommst du heute Abend mit ins Kino?
+B: Ich weiß nicht, ob ich Zeit habe. Ich muss noch arbeiten.
+A: Schade! Wenn du fertig bist, ruf mich an.
+B: Okay! Ich glaube, dass ich um acht fertig bin.
+Q: B muss noch arbeiten.|T
+Q: B ist sicher, dass er Zeit hat.|F`});
+
+U({id:18, lvl:"A2", t:"Wie sieht er aus?", s:"Describing people & adjective endings", vb:"sehen",
+g:`## Adjective endings before a noun
+After sein the adjective has no ending (Der Mann ist **groß**). Before a noun it needs one.
+## After der / die / das
+|# | masc. | fem. | neuter | plural |
+| nom. | der groß**e** Mann | die groß**e** Frau | das groß**e** Kind | die groß**en** Leute |
+| acc. | den groß**en** Mann | die groß**e** Frau | das groß**e** Kind | die groß**en** Leute |
+| dat. | dem groß**en** Mann | der groß**en** Frau | dem groß**en** Kind | den groß**en** Leuten |
+## After ein / kein / mein
+|# | masc. | fem. | neuter |
+| nom. | ein groß**er** Mann | eine groß**e** Frau | ein groß**es** Kind |
+| acc. | einen groß**en** Mann | eine groß**e** Frau | ein groß**es** Kind |
+| dat. | einem groß**en** Mann | einer groß**en** Frau | einem groß**en** Kind |
+> Shortcut: in the **dative and plural** it's almost always **-en**. With ein, the adjective "shows" the gender: ein**er** (der), ein**es** (das).
+## With no article (plural)
+* Sie hat braune Augen. = She has brown eyes.`,
+v:`schön|beautiful
+hässlich|ugly
+nett|nice
+freundlich|friendly
+lustig|funny
+langweilig|boring
+interessant|interesting
+alt|old
+neu|new
+jung|young
+lang|long
+kurz|short
+groß|tall, big
+schlank|slim
+blond|blond
+dunkel|dark
+die Haare|hair
+die Augen|eyes`,
+x:`Er hat kurze, blonde Haare.|He has short blond hair.
+Sie hat braune Augen.|She has brown eyes.
+Das ist ein interessantes Buch.|That's an interesting book.
+Ich habe einen neuen Laptop.|I have a new laptop.
+Der junge Mann ist sehr nett.|The young man is very nice.
+Wir wohnen in einer kleinen Wohnung.|We live in a small flat.
+Mein bester Freund ist sehr lustig.|My best friend is very funny.
+Ich suche eine rote Jacke.|I'm looking for a red jacket.
+Das alte Haus ist schön.|The old house is beautiful.
+Sie trägt ein langes Kleid.|She's wearing a long dress.`,
+c:`Der neu___ Lehrer ist nett.|e|en,er
+Ein neu___ Lehrer kommt.|er|e,en
+Ich habe einen neu___ Lehrer.|en|e,er
+Das ist ein schön___ Haus.|es|e,en
+Die rot___ Jacke ist teuer.|e|en,es
+Ich kaufe die rot___ Jacke.|e|en,er
+Sie wohnt in einem groß___ Haus.|en|es,em
+Er hat ein klein___ Auto.|es|e,en
+Ich mag den alt___ Film.|en|e,er
+Wir haben nett___ Nachbarn.|e|en,er`,
+d:`A: Wie sieht dein neuer Freund aus?
+B: Er ist groß und schlank und hat kurze, dunkle Haare.
+A: Und wie ist er?
+B: Er ist sehr nett und total lustig. Ein toller Mensch!
+Q: Der Freund hat lange Haare.|F
+Q: Der Freund ist lustig.|T`});
+
+U({id:19, lvl:"A2", t:"Besser & am besten", s:"Comparing things", vb:"",
+g:`## Comparative: -er + als
+* Der Zug ist schneller als der Bus. = The train is faster than the bus.
+## Superlative: am -sten
+* Im Sommer ist es am wärmsten. = It's warmest in summer.
+## Short words often add an umlaut
+|# Adjective | Comparative | Superlative |
+| alt | älter | am ältesten |
+| groß | größer | am größten |
+| jung | jünger | am jüngsten |
+| warm | wärmer | am wärmsten |
+| kalt | kälter | am kältesten |
+## Irregular: learn these by heart
+| gut | besser | am besten |
+| viel | mehr | am meisten |
+| gern | lieber | am liebsten |
+| hoch | höher | am höchsten |
+## Equal: so … wie
+* Das Handy ist so teuer wie der Laptop. = The phone is as expensive as the laptop.
+> Before a noun, the superlative takes normal adjective endings: das **beste** Restaurant, der **höchste** Berg.`,
+v:`besser|better
+am besten|best
+mehr|more
+am meisten|most
+lieber|rather, prefer
+größer|bigger
+kleiner|smaller
+älter|older
+jünger|younger
+schneller|faster
+teurer|more expensive
+billiger|cheaper
+als|than
+wie|as
+schnell|fast
+langsam|slow
+hoch|high`,
+x:`Mein Bruder ist älter als ich.|My brother is older than me.
+Berlin ist größer als München.|Berlin is bigger than Munich.
+Der Zug ist schneller als der Bus.|The train is faster than the bus.
+Ich trinke lieber Tee als Kaffee.|I prefer tea to coffee.
+Im Sommer ist es am wärmsten.|It's warmest in summer.
+Sie spricht am besten Deutsch.|She speaks German the best.
+Das Handy ist so teuer wie der Laptop.|The phone is as expensive as the laptop.
+Welcher Berg ist am höchsten?|Which mountain is the highest?
+Heute ist es kälter als gestern.|Today it's colder than yesterday.
+Ich habe mehr Zeit als du.|I have more time than you.`,
+c:`Der Zug ist ___ als das Auto.|schneller|schnell,am schnellsten
+Mein Vater ist ___ als meine Mutter.|älter|alter,ältest
+Ich finde Tee ___ als Kaffee.|besser|guter,gutter
+Er ist so groß ___ ich.|wie|als,dann
+Sie ist größer ___ ich.|als|wie,so
+Ich esse ___ Pizza als Pasta.|lieber|gerner,mehr gern
+Im Winter ist es am ___.|kältesten|kälter,kalten
+Das ist das ___ Restaurant der Stadt.|beste|besser,gut
+Wer hat ___ Geld?|mehr|vieler,mehrer
+Der Mount Everest ist am ___.|höchsten|hochsten,höher`,
+d:`A: Was ist besser: der Zug oder das Flugzeug?
+B: Das Flugzeug ist schneller, aber der Zug ist billiger.
+A: Und was ist am bequemsten?
+B: Ich finde, der Zug ist am bequemsten. Da kann ich lesen.
+Q: Der Zug ist billiger als das Flugzeug.|T
+Q: B findet das Flugzeug am bequemsten.|F`});
+
+U({id:20, lvl:"A2", t:"Ich freue mich!", s:"Reflexive verbs & verbs with prepositions", vb:"sich freuen",
+g:`## Reflexive verbs use a "self" pronoun
+| ich freue **mich** | du freust **dich** | er/sie freut **sich** |
+| wir freuen **uns** | ihr freut **euch** | sie/Sie freuen **sich** |
+Common ones: sich freuen, sich interessieren, sich ärgern, sich beeilen, sich waschen, sich anziehen, sich treffen, sich fühlen, sich erinnern.
+## Many verbs come with a fixed preposition
+Learn them as a package.
+|# Verb | Meaning |
+| sich freuen **auf** + acc. | look forward to |
+| sich freuen **über** + acc. | be happy about |
+| sich interessieren **für** | be interested in |
+| sich ärgern **über** | be annoyed about |
+| warten **auf** | wait for |
+| denken **an** | think of |
+| sprechen **über** | talk about |
+| Angst haben **vor** + dat. | be afraid of |
+## Asking: wo(r) + preposition
+* Worauf wartest du? = What are you waiting for?
+* Wofür interessierst du dich? = What are you interested in?
+> The answer with **da(r)-** replaces the thing: Ich warte **darauf**. = I'm waiting for it.`,
+v:`sich freuen|to be happy, to look forward
+sich interessieren|to be interested
+sich ärgern|to be annoyed
+sich beeilen|to hurry
+sich waschen|to wash (oneself)
+sich anziehen|to get dressed
+sich treffen|to meet (each other)
+sich fühlen|to feel
+sich erinnern|to remember
+warten auf|to wait for
+denken an|to think of
+sprechen über|to talk about
+Angst haben vor|to be afraid of
+worauf|for what, on what
+darauf|for it, on it`,
+x:`Ich freue mich auf das Wochenende.|I'm looking forward to the weekend.
+Interessierst du dich für Musik?|Are you interested in music?
+Er ärgert sich über den Stau.|He's annoyed about the traffic jam.
+Beeil dich, wir sind spät dran!|Hurry up, we're running late!
+Wir treffen uns um acht vor dem Kino.|We're meeting at eight in front of the cinema.
+Ich warte auf den Bus.|I'm waiting for the bus.
+Ich denke oft an meine Familie.|I often think of my family.
+Wie fühlst du dich?|How do you feel?
+Ich erinnere mich nicht an seinen Namen.|I don't remember his name.
+Worauf wartest du?|What are you waiting for?`,
+c:`Ich freue ___ auf den Urlaub.|mich|mir,sich
+Er interessiert ___ für Fußball.|sich|ihn,ihm
+Wir treffen ___ morgen.|uns|euch,sich
+Beeilt ___!|euch|dich,uns
+Ich warte ___ meine Freundin.|auf|für,an
+Er denkt ___ seine Mutter.|an|auf,über
+Sie interessiert sich ___ Kunst.|für|auf,an
+Ich ärgere mich ___ meinen Chef.|über|auf,für
+Du ziehst ___ schnell an.|dich|dir,sich
+___ wartest du? – Auf den Zug.|Worauf|Wofür,Woran`,
+d:`A: Du siehst glücklich aus!
+B: Ja, ich freue mich so auf Freitag. Meine Schwester kommt zu Besuch.
+A: Toll! Was macht ihr zusammen?
+B: Wir interessieren uns beide für Kunst, also gehen wir ins Museum.
+Q: Die Schwester kommt am Freitag.|T
+Q: Sie gehen ins Kino.|F`});
+
+U({id:21, lvl:"A2", t:"Arbeit & Zukunft", s:"Work, plans, werden & polite würde", vb:"werden,würden",
+g:`## Talking about the future
+Often the present tense + a time word is enough: Morgen **arbeite** ich. For plans and predictions use **werden** + infinitive at the end.
+| ich werde | du wirst | er/sie/es wird |
+| wir werden | ihr werdet | sie/Sie werden |
+* Nächstes Jahr werde ich in Deutschland arbeiten.
+> **werden** alone means "to become": Er **wird** Arzt. = He's becoming a doctor.
+## Being polite: Konjunktiv II
+|# Form | Meaning | Example |
+| ich würde gern … | I would like to … | Ich würde gern reisen. |
+| ich hätte gern … | I would like (to have) … | Ich hätte gern einen Termin. |
+| Könnten Sie …? | Could you …? | Könnten Sie mir helfen? |
+| wäre | would be | Das wäre toll! |
+## Dreams: wenn + Konjunktiv
+* Wenn ich reich wäre, würde ich reisen. = If I were rich, I would travel.`,
+v:`der Beruf|profession, job
+die Arbeit|work
+die Firma|company
+der Chef|boss
+der Kollege|colleague
+das Büro|office
+die Bewerbung|job application
+das Gehalt|salary
+die Besprechung|meeting
+werden|will, to become
+würde|would
+hätte|would have
+könnte|could
+wäre|would be
+die Zukunft|future
+der Plan|plan`,
+x:`Nächstes Jahr werde ich in Deutschland arbeiten.|Next year I will work in Germany.
+Was willst du später werden?|What do you want to be later?
+Ich würde gern im Ausland arbeiten.|I would like to work abroad.
+Könnten Sie mir bitte helfen?|Could you please help me?
+Ich hätte gern einen Termin.|I would like an appointment.
+Er wird morgen eine Bewerbung schreiben.|He will write an application tomorrow.
+Mein Chef ist sehr freundlich.|My boss is very friendly.
+Die Besprechung beginnt um zehn Uhr.|The meeting starts at ten o'clock.
+Wenn ich reich wäre, würde ich reisen.|If I were rich, I would travel.
+Wir werden sehen.|We'll see.`,
+c:`Ich ___ dich morgen anrufen.|werde|wird,werden
+Er ___ Arzt.|wird|werdet,wirst
+Ihr ___ das schaffen!|werdet|werden,wird
+Ich ___ gern einen Kaffee.|hätte|würde,wäre
+___ Sie mir helfen?|Könnten|Konnte,Kannten
+Ich ___ gern nach Japan reisen.|würde|hätte,wäre
+Das ___ toll!|wäre|würde,hätte
+Wir werden nächstes Jahr ___.|heiraten|geheiratet,heiratet
+Du ___ eine gute Lehrerin sein.|wirst|wird,werdest
+Ich schreibe eine ___ an die Firma.|Bewerbung|Besprechung,Gehalt`,
+d:`A: Was sind deine Pläne für die Zukunft?
+B: Ich werde zuerst mein Deutsch verbessern. Dann würde ich gern in Berlin arbeiten.
+A: Als was?
+B: Als Programmiererin. Ich habe schon eine Bewerbung geschrieben!
+Q: B möchte in Berlin arbeiten.|T
+Q: B hat noch keine Bewerbung geschrieben.|F`});
+
+U({id:22, lvl:"A2", t:"Auf Reisen", s:"Travel, trains, hotels & indirect questions", vb:"",
+g:`## Polite indirect questions
+Put the question inside **Wissen Sie, …** or **Können Sie mir sagen, …**. The verb moves to the **end**.
+* Wann fährt der Zug? → Wissen Sie, wann der Zug fährt?
+* Wo ist der Flughafen? → Können Sie mir sagen, wo der Flughafen ist?
+## Time prepositions with the dative
+|# Word | Meaning | Example |
+| seit | for / since (still true) | Ich wohne seit zwei Jahren hier. |
+| vor | ago | Ich bin vor drei Tagen angekommen. |
+| in | in (future) | Der Zug kommt in zehn Minuten. |
+| nach | after | Nach dem Frühstück fahren wir los. |
+> **seit** uses the **present** tense in German: Ich lerne **seit** einem Jahr Deutsch. = I have been learning German for a year.
+## At the station
+* Eine Fahrkarte nach München, bitte. = A ticket to Munich, please.
+* Hin und zurück? = Return?
+* Der Zug hat Verspätung. = The train is delayed.`,
+v:`die Fahrkarte|ticket
+der Zug|train
+das Gleis|platform, track
+die Abfahrt|departure
+die Ankunft|arrival
+die Verspätung|delay
+umsteigen|to change (trains)
+buchen|to book
+das Hotel|hotel
+der Koffer|suitcase
+der Flughafen|airport
+der Pass|passport
+das Meer|sea
+die Berge|mountains
+hin und zurück|return (ticket)
+das Frühstück|breakfast`,
+x:`Ich möchte ein Zimmer für zwei Nächte buchen.|I'd like to book a room for two nights.
+Wissen Sie, wann der Zug nach Hamburg fährt?|Do you know when the train to Hamburg leaves?
+Der Zug hat zehn Minuten Verspätung.|The train is ten minutes late.
+In Frankfurt müssen Sie umsteigen.|You have to change in Frankfurt.
+Von welchem Gleis fährt der Zug ab?|Which platform does the train leave from?
+Ich wohne seit zwei Jahren in Deutschland.|I've been living in Germany for two years.
+Vor drei Tagen bin ich angekommen.|I arrived three days ago.
+Können Sie mir sagen, wo der Flughafen ist?|Can you tell me where the airport is?
+Ist das Frühstück inklusive?|Is breakfast included?
+Eine Fahrkarte nach München, bitte.|A ticket to Munich, please.`,
+c:`Wissen Sie, wann der Zug ___?|fährt|fahrt,fahren
+Können Sie mir sagen, wo die Toilette ___?|ist|sein,sind
+Ich lerne ___ einem Jahr Deutsch.|seit|vor,in
+Ich bin ___ zwei Tagen angekommen.|vor|seit,in
+Der Zug kommt ___ zehn Minuten.|in|vor,seit
+Ich möchte ein Zimmer ___.|buchen|buche,gebucht
+In Köln müssen Sie ___.|umsteigen|umgestiegen,steigen um
+Der Zug hat 20 Minuten ___.|Verspätung|Abfahrt,Gleis
+Wissen Sie, ___ das Hotel ist?|wo|wann,was
+Ich wohne seit drei ___ hier.|Jahren|Jahre,Jahr`,
+d:`A: Guten Tag, eine Fahrkarte nach Berlin, bitte.
+B: Hin und zurück?
+A: Nein, nur hin. Wann fährt der nächste Zug?
+B: Um 14:20 Uhr von Gleis 5. Sie müssen in Hannover umsteigen.
+A: Danke schön!
+Q: A kauft eine Fahrkarte hin und zurück.|F
+Q: A muss in Hannover umsteigen.|T`});
+
+const VERBS = {
+"sein":"bin,bist,ist,sind,seid,sind","haben":"habe,hast,hat,haben,habt,haben","heißen":"heiße,heißt,heißt,heißen,heißt,heißen",
+"kommen":"komme,kommst,kommt,kommen,kommt,kommen","wohnen":"wohne,wohnst,wohnt,wohnen,wohnt,wohnen","lernen":"lerne,lernst,lernt,lernen,lernt,lernen",
+"sprechen":"spreche,sprichst,spricht,sprechen,sprecht,sprechen","essen":"esse,isst,isst,essen,esst,essen","trinken":"trinke,trinkst,trinkt,trinken,trinkt,trinken",
+"möchten":"möchte,möchtest,möchte,möchten,möchtet,möchten","nehmen":"nehme,nimmst,nimmt,nehmen,nehmt,nehmen","schlafen":"schlafe,schläfst,schläft,schlafen,schlaft,schlafen",
+"arbeiten":"arbeite,arbeitest,arbeitet,arbeiten,arbeitet,arbeiten","fahren":"fahre,fährst,fährt,fahren,fahrt,fahren","gehen":"gehe,gehst,geht,gehen,geht,gehen",
+"können":"kann,kannst,kann,können,könnt,können","wollen":"will,willst,will,wollen,wollt,wollen","lesen":"lese,liest,liest,lesen,lest,lesen",
+"spielen":"spiele,spielst,spielt,spielen,spielt,spielen","tragen":"trage,trägst,trägt,tragen,tragt,tragen","kaufen":"kaufe,kaufst,kauft,kaufen,kauft,kaufen",
+"müssen":"muss,musst,muss,müssen,müsst,müssen","dürfen":"darf,darfst,darf,dürfen,dürft,dürfen","sollen":"soll,sollst,soll,sollen,sollt,sollen",
+"sein (Prät.)":"war,warst,war,waren,wart,waren","haben (Prät.)":"hatte,hattest,hatte,hatten,hattet,hatten","können (Prät.)":"konnte,konntest,konnte,konnten,konntet,konnten",
+"müssen (Prät.)":"musste,musstest,musste,mussten,musstet,mussten","helfen":"helfe,hilfst,hilft,helfen,helft,helfen","geben":"gebe,gibst,gibt,geben,gebt,geben",
+"wissen":"weiß,weißt,weiß,wissen,wisst,wissen","sehen":"sehe,siehst,sieht,sehen,seht,sehen","sich freuen":"freue mich,freust dich,freut sich,freuen uns,freut euch,freuen sich",
+"werden":"werde,wirst,wird,werden,werdet,werden","würden":"würde,würdest,würde,würden,würdet,würden"
+};
+
+/* ================= utilities ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const rnd = (n) => Math.floor(Math.random() * n);
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const uniq = (a) => [...new Set(a)];
+const pad = (n) => String(n).padStart(2, "0");
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (s, n) => { const [y, m, d] = s.split("-").map(Number); return dayStr(new Date(y, m - 1, d + n)); };
+const today = () => dayStr();
+const ICON = {
+  learn: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+  practice: "M6 6v12 M18 6v12 M3 9.5v5 M21 9.5v5 M6 12h12",
+  words: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10",
+  grammar: "M2 9l10-5 10 5-10 5z M6 11v5c3.5 2.5 8.5 2.5 12 0v-5 M22 9v6",
+  profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6",
+  fire: "M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9z",
+  bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+  heart: "M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z",
+  spk: "M4 9v6h4l5 4V5L8 9z M16.5 9a4 4 0 0 1 0 6 M19.5 6a8 8 0 0 1 0 12",
+  slow: "M3 15h13a4 4 0 0 0 0-8h-5a8 8 0 0 0-8 8z M6 15v3 M14 15v3 M20 11h2 M8 7.5l2 7.5",
+  mic: "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M5 11a7 7 0 0 0 14 0 M12 18v3",
+  check: "M5 12.5l4.5 4.5L19 7",
+  x: "M6 6l12 12 M18 6L6 18",
+  lock: "M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  star: "M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.3l1-6.2L3 9.7l6.2-.9z",
+  crown: "M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z",
+  book: "M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z",
+  play: "M7 4.5l12 7.5-12 7.5z",
+  ear: "M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.5 M10 10a2 2 0 0 1 4 0",
+  trophy: "M8 4h8v5a4 4 0 0 1-8 0z M8 6H4.5a3 3 0 0 0 3.5 4 M16 6h3.5a3 3 0 0 1-3.5 4 M12 13v4 M8 21h8 M9.5 17h5",
+  refresh: "M20 12a8 8 0 1 1-2.6-5.9 M20 4v5h-5",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2",
+  target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 12h.01",
+  shuffle: "M4 7h3c5 0 5 10 10 10h3 M4 17h3c2 0 3-1.5 4-3.5 M13 9.5C14 8 15 7 17 7h3 M18 4l3 3-3 3 M18 14l3 3-3 3",
+  arrow: "M15 18l-6-6 6-6",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4",
+  pen: "M4 20h4L19 9l-4-4L4 16z",
+};
+const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const icf = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="${ICON[n]}"/></svg>`;
+const LOGO = `<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#f4a261"/><path d="M7 27c6 0 7-14 13-14s7 10 13 10" fill="none" stroke="#151515" stroke-width="4.2" stroke-linecap="round"/><circle cx="7" cy="27" r="3.6" fill="#f2c14e" stroke="#151515" stroke-width="2"/><circle cx="33" cy="23" r="3.6" fill="#151515"/></svg>`;
+
+/* ================= course data ================= */
+const LV = { A1: { c: "var(--a1)", hex: "#f4a261", name: "Line A1", desc: "Beginner · survive everyday situations" }, A2: { c: "var(--a2)", hex: "#e8704f", name: "Line A2", desc: "Elementary · talk about your life, past and plans" } };
+const VOCAB = [], SENTS = [], CLOZE = [];
+const lines = (s) => s.split("\n").map(x => x.trim()).filter(Boolean);
+for (const u of UNITS) {
+  u.V = lines(u.v).map(l => { const [de, en] = l.split("|"); const o = { de, en, u: u.id, lvl: u.lvl, key: "v:" + de }; const m = de.match(/^(der|die|das) (.+)$/); if (m && !/^(die (Schweiz|Haare|Augen|Eltern|Geschwister|Schmerzen|Berge))$/.test(de)) { o.art = m[1]; o.noun = m[2]; } VOCAB.push(o); return o; });
+  u.X = lines(u.x).map(l => { const [de, en] = l.split("|"); const o = { de, en, u: u.id, lvl: u.lvl, key: "s:" + de }; SENTS.push(o); return o; });
+  u.C = lines(u.c).map(l => { const [q, a, o] = l.split("|"); const it = { q, a, o: o.split(","), u: u.id, key: "c:" + q }; CLOZE.push(it); return it; });
+  const dl = lines(u.d);
+  u.D = { lines: dl.filter(l => /^[AB]:/.test(l)).map(l => ({ s: l[0], t: l.slice(2).trim() })), qs: dl.filter(l => l.startsWith("Q:")).map(l => { const [t, a] = l.slice(2).trim().split("|"); return { t, a: a === "T" }; }) };
+  u.VB = u.vb ? u.vb.split(",").filter(v => VERBS[v]) : [];
+}
+const ITEM = {}; [...VOCAB, ...SENTS, ...CLOZE].forEach(it => ITEM[it.key] = it);
+const LESSON_KINDS = [
+  { k: "w1", t: "New words", s: "Meet the first words of this unit" },
+  { k: "w2", t: "Words & sentences", s: "More words, first sentences" },
+  { k: "gr", t: "Grammar", s: "Read the guide, then drill it" },
+  { k: "hs", t: "Listen & speak", s: "Dictation, speaking, a dialogue" },
+  { k: "boss", t: "Unit test", s: "Pass with 80% to open the next station" },
+];
+const SEQ = [];
+for (const u of UNITS) {
+  LESSON_KINDS.forEach((L, i) => SEQ.push({ id: u.id + "-" + (L.k === "boss" ? "b" : i + 1), u: u.id, lvl: u.lvl, ...L }));
+  if (u.id === 12) SEQ.push({ id: "A1x", lvl: "A1", k: "exam", t: "A1 final exam", s: "25 questions from all of Line A1" });
+  if (u.id === 22) SEQ.push({ id: "A2x", lvl: "A2", k: "exam", t: "A2 final exam", s: "25 questions from all of Line A2" });
+}
+const SEQI = Object.fromEntries(SEQ.map((l, i) => [l.id, i]));
+const unitOf = (id) => UNITS.find(u => u.id === id);
+
+/* ================= state ================= */
+const KEY = "sprachbahn.v1";
+const fresh = () => ({ v: 1, ts: 0, name: "", xp: 0, goal: 30, daily: { d: "", xp: 0 }, streak: 0, best: 0, last: "", hearts: 5, hts: 0, done: {}, srs: {}, hist: {}, ach: {},
+  st: { lessons: 0, correct: 0, answered: 0, spoken: 0, listened: 0, perfect: 0, reviews: 0, comboMax: 0 },
+  set: { voice: "auto", speak: true, sfx: true, relaxed: false, rate: 0.95, theme: "" }, seenGuide: {} });
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+S.set = Object.assign(fresh().set, S.set); S.st = Object.assign(fresh().st, S.st);
+let cloud = null, syncT = 0;
+function save() {
+  S.ts = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (cloud) { clearTimeout(syncT); syncT = setTimeout(() => cloud.set({ json: JSON.stringify(S), ts: S.ts }).catch(() => {}), 1500); }
+}
+function tick() {
+  const t = today(), y = addDays(t, -1);
+  if (S.last && S.last !== t && S.last !== y) S.streak = 0;
+  if (S.daily.d !== t) S.daily = { d: t, xp: 0 };
+  const P = 30 * 60e3;
+  if (S.hearts < 5 && S.hts) { const n = Math.floor((Date.now() - S.hts) / P); if (n > 0) { S.hearts = Math.min(5, S.hearts + n); S.hts = S.hearts >= 5 ? 0 : S.hts + n * P; } }
+}
+tick();
+const lvlXP = (L) => 50 * L * (L - 1);
+const level = () => { let L = 1; while (S.xp >= lvlXP(L + 1)) L++; return L; };
+function addXP(n) {
+  tick(); const t = today();
+  S.xp += n; S.daily.xp += n; S.hist[t] = (S.hist[t] || 0) + n;
+  if (S.last !== t) { S.streak = S.last === addDays(t, -1) ? S.streak + 1 : 1; S.last = t; S.best = Math.max(S.best, S.streak); }
+}
+function loseHeart() { if (S.set.relaxed) return; if (S.hearts === 5) S.hts = Date.now(); S.hearts = Math.max(0, S.hearts - 1); }
+function nextHeartMin() { if (S.hearts >= 5 || !S.hts) return 0; return Math.max(1, Math.ceil((S.hts + 30 * 60e3 - Date.now()) / 60e3)); }
+
+/* spaced repetition: strength 0..5, due date */
+const GAP = [0, 1, 2, 4, 8, 16];
+function srsMark(key, ok) {
+  if (!key) return; const r = S.srs[key] || { s: 0, d: today(), w: 0 };
+  if (ok) { r.s = Math.min(5, r.s + 1); r.d = addDays(today(), GAP[r.s]); }
+  else { r.s = Math.max(0, r.s - 2); r.w = (r.w || 0) + 1; r.d = today(); }
+  S.srs[key] = r;
+}
+const learnedWords = () => VOCAB.filter(v => (S.srs[v.key] || {}).s >= 1).length;
+const isDone = (id) => !!S.done[id];
+function unlocked(id) {
+  const i = SEQI[id]; if (i === 0) return true;
+  const L = SEQ[i];
+  if (L.lvl === "A1" && isDone("A1x")) return true;
+  if (L.k === "exam") return true; // exams can be attempted any time to test out
+  return isDone(SEQ[i - 1].id);
+}
+const current = () => {
+  const from = isDone("A1x") ? SEQI["13-1"] : 0;
+  return SEQ.find((l, i) => i >= from && !isDone(l.id) && (i === 0 || isDone(SEQ[i - 1].id))) || SEQ.slice(from).find(l => !isDone(l.id)) || SEQ[SEQ.length - 1];
+};
+const unitProgress = (u) => LESSON_KINDS.filter((L, i) => isDone(u.id + "-" + (L.k === "boss" ? "b" : i + 1))).length;
+const reachedUnits = () => { const c = current(); const lim = c.u || (c.id === "A1x" ? 12 : 22); return UNITS.filter(u => u.id <= lim || isDone("A1x") && u.lvl === "A1"); };
+
+/* ================= achievements ================= */
+const ACH = [
+  ["first", "First ride", "Finish your first lesson", "#f4a261", "play", () => S.st.lessons >= 1],
+  ["perfect", "Flawless", "Finish a lesson with no mistakes", "#e8704f", "star", () => S.st.perfect >= 1],
+  ["streak3", "On track", "3-day streak", "#f6c49b", "fire", () => S.best >= 3],
+  ["streak7", "Week pass", "7-day streak", "#f2c14e", "fire", () => S.best >= 7],
+  ["streak30", "Monthly ticket", "30-day streak", "#f4a261", "fire", () => S.best >= 30],
+  ["words50", "Word collector", "Learn 50 words", "#e8704f", "words", () => learnedWords() >= 50],
+  ["words200", "Walking dictionary", "Learn 200 words", "#f6c49b", "words", () => learnedWords() >= 200],
+  ["combo10", "In the zone", "10 correct answers in a row", "#f2c14e", "bolt", () => S.st.comboMax >= 10],
+  ["speak10", "Big talker", "10 sentences spoken correctly", "#f4a261", "mic", () => S.st.spoken >= 10],
+  ["listen25", "Sharp ears", "25 listening exercises right", "#e8704f", "ear", () => S.st.listened >= 25],
+  ["unit1", "First station", "Pass your first unit test", "#f6c49b", "crown", () => UNITS.some(u => isDone(u.id + "-b"))],
+  ["review10", "Keeps it fresh", "Complete 10 practice sessions", "#f2c14e", "refresh", () => S.st.reviews >= 10],
+  ["xp1000", "Power commuter", "Earn 1,000 XP", "#f4a261", "bolt", () => S.xp >= 1000],
+  ["a1", "A1 certified", "Pass the A1 final exam", "#e8704f", "trophy", () => isDone("A1x")],
+  ["a2", "A2 certified", "Pass the A2 final exam", "#f6c49b", "trophy", () => isDone("A2x")],
+];
+function checkAch() {
+  const got = [];
+  for (const [id, t, , c, i, f] of ACH) if (!S.ach[id] && f()) { S.ach[id] = today(); got.push({ t, c, i }); }
+  return got;
+}
+
+/* ================= sound effects ================= */
+let actx = null;
+function sfx(kind) {
+  if (!S.set.sfx) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { ok: [[660, 0], [990, .09]], bad: [[220, 0], [180, .12]], done: [[523, 0], [659, .1], [784, .2], [1046, .3]], tap: [[880, 0]] }[kind];
+    for (const [f, t] of notes) {
+      const o = actx.createOscillator(), g = actx.createGain(); const t0 = actx.currentTime + t;
+      o.type = kind === "bad" ? "square" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(kind === "bad" ? 0.05 : 0.14, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + (kind === "tap" ? 0.06 : 0.22));
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.25);
+    }
+  } catch (e) {}
+}
+
+/* ================= audio: text to speech ================= */
+const VOICE = { browser: null, tts: null, ready: false };
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^de(-|_|$)/i.test(v.lang));
+    const pref = ["Google Deutsch", "Anna", "Petra", "Helena", "Katja", "Marlene", "Vicki", "Natural", "Hedda", "Yannick", "Markus"];
+    vs.sort((a, b) => { const sa = pref.findIndex(p => a.name.includes(p)), sb = pref.findIndex(p => b.name.includes(p)); return (sa < 0 ? 99 : sa) - (sb < 0 ? 99 : sb) || (b.lang === "de-DE") - (a.lang === "de-DE"); });
+    VOICE.browser = vs[0] || null;
+  } catch (e) { VOICE.browser = null; }
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+async function say(text, slow) {
+  const rate = (slow ? 0.62 : 1) * S.set.rate;
+  const clean = text.replace(/___/g, "…").replace(/\s*\((formal|informal|they|she|he|him|into|you, informal)\)/g, "");
+  const useTTS = VOICE.tts && (S.set.voice === "claude" || (S.set.voice === "auto" && !VOICE.browser));
+  if (useTTS) { try { await VOICE.tts.speak(clean, { language: "de", rate: Math.max(0.7, rate) }); return; } catch (e) { if (!VOICE.browser) { toast("Audio isn't available right now."); return; } } }
+  if (VOICE.browser || "speechSynthesis" in window) {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean); u.lang = "de-DE"; if (VOICE.browser) u.voice = VOICE.browser; u.rate = rate;
+      speechSynthesis.speak(u); return;
+    } catch (e) {}
+  }
+  toast("No German voice found on this device. See Profile → Audio.");
+}
+
+/* ================= speech recognition ================= */
+const MIC = { kind: null, d: null, rec: null, onPartial: null, onFinal: null, onEnd: null };
+(function nativeRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let framed = true; try { framed = window.top !== window.self; } catch (e) {}
+  if (SR && !framed) MIC.kind = "native";
+})();
+const micOK = () => !!MIC.kind && S.set.speak;
+async function micStart() {
+  if (MIC.kind === "dictation") {
+    await MIC.d.start();
+  } else if (MIC.kind === "native") {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR(); r.lang = "de-DE"; r.interimResults = true; r.maxAlternatives = 3; MIC.rec = r;
+    r.onresult = (e) => { let fin = "", part = ""; for (const res of e.results) (res.isFinal ? (fin += res[0].transcript + " ") : (part += res[0].transcript)); if (part && MIC.onPartial) MIC.onPartial(part); if (fin && MIC.onFinal) MIC.onFinal(fin.trim()); };
+    r.onend = () => MIC.onEnd && MIC.onEnd(); r.onerror = (e) => { if (MIC.onEnd) MIC.onEnd(e.error); };
+    r.start();
+  }
+}
+async function micStop() { try { if (MIC.kind === "dictation") await MIC.d.stop(); else if (MIC.rec) MIC.rec.stop(); } catch (e) {} }
+
+/* answer normalising and fuzzy matching */
+const NUMW = ["null","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn","zwanzig"];
+function norm(s, loose) {
+  s = s.toLowerCase().replace(/[’']/g, "").replace(/[.,!?;:"“”„«»()–—-]/g, " ").replace(/\s+/g, " ").trim();
+  if (loose) s = s.replace(/\b(\d{1,2})\b/g, (m, d) => NUMW[+d] || m).replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  return s;
+}
+const fold = (s) => norm(s).replace(/ae/g, "ä").replace(/oe/g, "ö").replace(/ue/g, "ü").replace(/ss/g, "ß");
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+/* typed answer: exact → ok; umlaut-folded/1 typo → ok with note */
+function judgeText(input, targets) {
+  const a = norm(input); if (!a) return { ok: false };
+  for (const t of targets) { const b = norm(t); if (a === b) return { ok: true }; }
+  for (const t of targets) {
+    const b = norm(t);
+    if (fold(input) === fold(t) || norm(input, true) === norm(t, true)) return { ok: true, note: "Watch the spelling: " + t };
+    const d = lev(a, b); if (b.length >= 6 && d <= Math.max(1, Math.floor(b.length / 12))) return { ok: true, note: "Small typo. Correct: " + t };
+  }
+  return { ok: false };
+}
+/* spoken answer: word alignment with tolerance */
+function judgeSpeech(heard, target) {
+  const T = norm(target).split(" "), H = norm(heard, true).split(" ").filter(Boolean);
+  let j = 0; const res = T.map(w => {
+    const wn = norm(w, true); let hit = false;
+    for (let k = j; k < Math.min(H.length, j + 3); k++) {
+      const d = lev(wn, H[k]); const tol = wn.length <= 3 ? (wn.length <= 2 ? 0 : 1) : Math.ceil(wn.length * 0.3);
+      if (d <= tol) { hit = true; j = k + 1; break; }
+    }
+    return { w, hit };
+  });
+  const score = res.filter(r => r.hit).length / res.length;
+  return { score, res, ok: score >= 0.7 };
+}
+
+/* ================= toast / modal ================= */
+let toastT = 0;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+function modal(html, onMount) {
+  const m = $("#modal"); m.innerHTML = `<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false;
+  m.onclick = (e) => { if (e.target === m || e.target.closest("[data-close]")) closeModal(); };
+  onMount && onMount(m); const f = m.querySelector(".btn"); f && f.focus();
+}
+function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; }
+
+/* ================= shell ================= */
+const NAV = [["learn", "Learn"], ["practice", "Practice"], ["words", "Words"], ["grammar", "Grammar"], ["profile", "Profile"]];
+let VIEW = "learn", VARG = null;
+function navHTML() { return NAV.map(([k, t]) => `<button class="nav" data-view="${k}" ${VIEW === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${t}</span></button>`).join(""); }
+function statsHTML() {
+  return `<span class="stat fire" title="Day streak">${icf("fire")}${S.streak}</span>
+  <span class="stat xp" title="Total XP">${icf("bolt")}${S.xp}</span>
+  <span class="stat heart" title="Hearts">${icf("heart")}${S.set.relaxed ? "∞" : S.hearts}</span>`;
+}
+function go(v, arg) { VIEW = v; VARG = arg ?? null; const h = arg != null ? `${v}-${arg}` : v; if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h); render(); window.scrollTo(0, 0); }
+function fromHash() { const h = location.hash.slice(1); const m = h.match(/^(learn|practice|words|grammar|profile)(?:-(\d+))?$/); if (m) { VIEW = m[1]; VARG = m[2] ? +m[2] : null; } }
+function render() {
+  tick();
+  $("#side-nav").innerHTML = navHTML(); $("#tabs").innerHTML = navHTML(); $("#topstats").innerHTML = statsHTML();
+  const V = { learn: viewLearn, practice: viewPractice, words: viewWords, grammar: viewGrammar, profile: viewProfile }[VIEW] || viewLearn;
+  $("#view").innerHTML = V(); bindView(); $("#rail").innerHTML = railHTML();
+}
+document.addEventListener("click", (e) => {
+  const n = e.target.closest("[data-view]"); if (n) { go(n.dataset.view); return; }
+  const s = e.target.closest("[data-say]"); if (s) { e.preventDefault(); say(s.dataset.say, s.dataset.slow === "1"); }
+});
+
+/* ================= right rail ================= */
+function weekHTML() {
+  const t = today(); const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
+  const mx = Math.max(S.goal, ...days.map(d => S.hist[d] || 0));
+  return `<div class="week">${days.map(d => { const v = S.hist[d] || 0; const [y, m, dd] = d.split("-").map(Number); const wd = "SMTWTFS"[new Date(y, m - 1, dd).getDay()]; return `<div><span>${v || ""}</span><i class="${v ? "" : "z"}" style="height:${Math.max(4, v / mx * 76)}px"></i>${wd}</div>`; }).join("")}</div>`;
+}
+function goalHTML() {
+  const p = Math.min(100, Math.round(S.daily.xp / S.goal * 100));
+  return `<div class="goal"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><b>${S.daily.xp} / ${S.goal} XP</b><div class="muted small">${p >= 100 ? "Goal reached. Sehr gut!" : "Daily goal. A lesson is about 15 XP."}</div></div></div>`;
+}
+function railHTML() {
+  const L = level(), a = lvlXP(L), b = lvlXP(L + 1);
+  const hearts = S.set.relaxed ? `<p class="muted small" style="margin:0">Relaxed mode is on: mistakes don't cost hearts.</p>` : `<div class="hearts">${Array.from({ length: 5 }, (_, i) => `<span class="${i < S.hearts ? "" : "e"}">${icf("heart")}</span>`).join("")}</div><p class="muted small" style="margin:8px 0 0">${S.hearts >= 5 ? "Full hearts. A mistake costs one." : `Next heart in ${nextHeartMin()} min, or win one back in Practice.`}</p>`;
+  const got = ACH.filter(x => S.ach[x[0]]).slice(-3);
+  return `<div class="panel"><h3 style="display:flex;align-items:center;gap:8px;color:var(--a1)">${icf("fire")} ${S.streak}-day streak</h3><p class="muted small" style="margin:0">${S.last === today() ? "You've practised today. See you tomorrow!" : S.streak ? "Do a lesson today to keep your streak." : "Finish a lesson to start a streak."} Best: ${S.best}</p>${weekHTML()}</div>
+  <div class="panel"><h3>Daily goal</h3>${goalHTML()}</div>
+  <div class="panel"><h3>Hearts</h3>${hearts}</div>
+  <div class="panel"><h3>Level ${L}</h3><div class="bar"><i style="width:${(S.xp - a) / (b - a) * 100}%;background:var(--yel)"></i></div><p class="muted small" style="margin:8px 0 0">${b - S.xp} XP to level ${L + 1} · ${learnedWords()} words learned</p></div>
+  <div class="panel"><h3>Badges</h3>${got.length ? got.map(([id, t, d, c, i]) => `<div class="achpop" style="margin-bottom:8px"><span class="medal" style="width:38px;height:38px;background:${c}">${ic(i)}</span><div><b>${t}</b><div class="muted small">${d}</div></div></div>`).join("") : `<p class="muted small" style="margin:0">Your first badge is one lesson away.</p>`}<button class="back" data-view="profile">All badges</button></div>`;
+}
+
+/* ================= learn: the line map ================= */
+function illus(word) {
+  const K = "#151515", L = "#f9d2ae", S = "#f6c49b";
+  return `<svg class="ill" viewBox="0 0 360 215" aria-hidden="true" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 204h344" stroke-opacity=".5"/>
+  <path d="M28 46c10-14 26-16 36-8" stroke-dasharray="2 7"/><path d="M106 22l4 8m6-10l-2 9m10-3l-7 6"/>
+  <circle cx="52" cy="66" r="17" fill="${L}"/><text x="52" y="72" font-size="17" font-weight="700" text-anchor="middle" fill="${K}" stroke="none" font-family="Poppins,sans-serif">ä</text>
+  <circle cx="96" cy="88" r="12" fill="${L}"/><text x="96" y="93" font-size="13" font-weight="700" text-anchor="middle" fill="${K}" stroke="none" font-family="Poppins,sans-serif">ß</text>
+  <path d="M214 134l-16 66m16-66l16 66"/>
+  <rect x="132" y="22" width="166" height="112" rx="10" fill="${L}"/>
+  <g fill="${K}" stroke="none"><rect x="148" y="46" width="64" height="6" rx="3"/><rect x="148" y="60" width="98" height="6" rx="3"/><rect x="148" y="74" width="80" height="6" rx="3"/><rect x="148" y="88" width="112" height="6" rx="3"/><rect x="148" y="102" width="54" height="6" rx="3"/><rect x="148" y="116" width="86" height="6" rx="3"/></g>
+  <rect x="226" y="34" width="62" height="26" rx="13" fill="#f4a261"/><path d="M242 60l-4 8 10-8" fill="#f4a261"/>
+  <text x="257" y="52" font-size="12.5" font-weight="700" text-anchor="middle" fill="${K}" stroke="none" font-family="Poppins,sans-serif">${esc(word)}</text>
+  <path d="M302 134h24l3 62h-10l-5-48-4 48h-10z" fill="${L}"/><ellipse cx="301" cy="199" rx="9" ry="4" fill="#fff"/><ellipse cx="325" cy="199" rx="9" ry="4" fill="#fff"/>
+  <path d="M296 90c12-8 26-8 34 0l-4 46h-26z" fill="${K}"/>
+  <path d="M299 96l-26-14-12 4"/><circle cx="259" cy="86" r="4" fill="${S}"/>
+  <path d="M328 96c8 16 6 28-2 38"/>
+  <circle cx="313" cy="70" r="13" fill="${S}"/><path d="M300 68c0-14 10-18 18-16 8 2 10 10 8 16-6-6-14-6-20-2z" fill="${K}"/>
+  <path d="M22 202c-8-38 22-50 44-50 30 0 52 18 50 50z" fill="#e8704f"/>
+  <path d="M56 200c22 4 52 4 76-2l2-10c-24 4-50 4-74 0z" fill="${K}"/>
+  <path d="M50 186c2-20 10-36 30-38 16-2 22 10 24 22l2 18z" fill="${L}"/>
+  <path d="M84 162c12 4 20 2 28-6"/>
+  <path d="M104 148l26-10 7 19-26 10z" fill="#fff"/><path d="M117 143l7 19"/>
+  <circle cx="80" cy="124" r="15" fill="${S}"/><path d="M64 122c-2-16 10-24 22-20 10 4 12 12 10 18-10-8-20-6-26 6z" fill="${K}"/><circle cx="68" cy="104" r="7" fill="${K}"/>
+  </svg>`;
+}
+function ringSVG(p, color, icon, label) {
+  const C = 2 * Math.PI * 42, v = Math.max(0, Math.min(100, p));
+  return `<div class="rg"><div class="dial"><svg class="arc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#262626" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(v / 100 * C).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="in" style="color:${color}">${ic(icon)}<b style="color:var(--ink)">${Math.round(v)}%</b></div></div><span style="color:${color}">${label}</span></div>`;
+}
+const lvlPct = (k) => { const ls = SEQ.filter(l => l.lvl === k); return ls.filter(l => isDone(l.id)).length / ls.length * 100; };
+function viewLearn() {
+  const c = current(), u = c.u ? unitOf(c.u) : null;
+  const goalP = Math.min(100, S.daily.xp / S.goal * 100);
+  const nu = u ? unitOf(u.id + 1) : null;
+  const hr = new Date().getHours(), greet = hr < 11 ? "Guten Morgen" : hr < 18 ? "Hallo" : "Guten Abend";
+  const mood = S.last === today() ? `${S.streak}-day streak, nice work today` : S.streak ? `Keep your ${S.streak}-day streak alive today` : "Ready for a few minutes of German?";
+  let h = `<section class="greet"><div><p class="hi">${greet}, <b>${esc(S.name || "Learner")}</b></p><p class="sub">${mood}</p></div><div class="rb"><button class="rbtn" data-view="words" aria-label="Search words">${ic("search")}</button><button class="rbtn" data-view="profile" aria-label="Profile and settings">${ic("profile")}</button></div></section>
+  <section class="rings" aria-label="Your progress">${ringSVG(lvlPct("A1"), "var(--yel)", "book", "Line A1")}${ringSVG(lvlPct("A2"), "var(--a1)", "grammar", "Line A2")}${ringSVG(goalP, "var(--a2)", "fire", "Today")}</section>
+  <h2 class="h2">${S.xp ? "Continue learning" : "Start here"} <small>${u ? `Station ${u.id} of ${UNITS.length}` : c.lvl}</small></h2>
+  <div class="stack">${nu ? `<div class="peek"><span>Up next · ${esc(nu.t)}</span><span class="rbtn" aria-hidden="true">${ic("lock")}</span></div>` : `<div class="peek"><span>Practice · keep it fresh</span><span class="rbtn" aria-hidden="true">${ic("refresh")}</span></div>`}
+  <article class="feature"><div class="top"><div><h3>${u ? esc(u.t) : esc(c.t)}</h3><p>${u ? `${esc(c.t)} · ${esc(u.s)}` : esc(c.s)}</p></div>${u ? `<button class="rbtn" data-guide="${u.id}" aria-label="Open the grammar guide">${ic("book")}</button>` : ""}</div>
+  ${illus(c.lvl === "A1" ? (u && u.id < 4 ? "Hallo!" : "Genau!") : "Super!")}
+  <button class="startbar" data-start="${c.id}"><span>${S.done[c.id] ? "Practise<br>again" : S.xp ? "Continue<br>learning" : "Start<br>learning"}</span><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></button></article></div>
+  ${u ? `<div class="metas"><span class="chip">${ic("words")}${u.V.length} words</span><span class="chip">${ic("clock")}~10 min</span><span class="chip">${ic("star")}${unitProgress(u)}/5 done</span><button class="rbtn" data-view="practice" aria-label="Practice">${ic("practice")}</button></div>` : ""}
+  <h2 class="h2" style="margin-top:34px">Your route</h2>`;
+  for (const lvKey of ["A1", "A2"]) {
+    const L = LV[lvKey], us = UNITS.filter(x => x.lvl === lvKey), doneU = us.filter(x => isDone(x.id + "-b")).length;
+    h += `<div class="lhead"><span class="lbadge" style="background:${L.c}">${lvKey}</span><div class="grow"><h2>${L.name}</h2><p>${L.desc} · ${doneU}/${us.length} stations</p></div><div class="bar"><i style="width:${lvlPct(lvKey)}%;background:${L.c}"></i></div></div>`;
+    if (lvKey === "A2" && !isDone("A1x")) h += `<p class="skip muted">Already know A1? <button data-start="A1x">Take the A1 exam</button> to open Line A2 straight away.</p>`;
+    for (const x of us) {
+      const firstId = x.id + "-1", open = unlocked(firstId), prog = unitProgress(x);
+      h += `<section class="unit" style="--lc:${L.c}"><div class="sign ${open ? "" : "locked"}"><span class="num" style="background:${L.c}">${x.id}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.s)} · ${prog}/5</p></div><button class="gbtn" data-guide="${x.id}" aria-label="Grammar guide for ${esc(x.t)}">${ic("book")}<span>Guide</span></button></div><div class="stops">`;
+      LESSON_KINDS.forEach((K, i) => {
+        const id = x.id + "-" + (K.k === "boss" ? "b" : i + 1), dn = isDone(id), op = unlocked(id), cur = c.id === id;
+        const cls = ["node", K.k === "boss" ? "boss" : "", dn ? "done" : "", cur ? "cur" : "", op ? "" : "lock"].join(" ");
+        const icon = dn ? (K.k === "boss" ? "crown" : "check") : !op ? "lock" : K.k === "boss" ? "crown" : K.k === "hs" ? "mic" : K.k === "gr" ? "book" : "star";
+        const side = i % 2 ? "l" : "r"; const sc = S.done[id] && S.done[id].best != null ? ` · best ${S.done[id].best}%` : "";
+        h += `<div class="stop ${op ? "" : "off"}"><button class="${cls}" data-node="${id}" aria-label="${esc(K.t)}${op ? "" : " (locked)"}">${cur ? `<span class="here">${S.xp ? "NEXT" : "START"}</span>` : ""}${ic(icon)}</button><div class="lbl ${side}">${esc(K.t)}<small>${esc(K.s)}${sc}</small></div></div>`;
+      });
+      h += `</div></section>`;
+    }
+    const ex = lvKey + "x", exDone = isDone(ex);
+    h += `<section class="exam" style="--lc:${L.c}"><span class="badge" style="background:${exDone ? "var(--yel)" : L.c}">${ic("trophy")}</span><div><h3>${lvKey} final exam${exDone ? " · passed" : ""}</h3><p>25 mixed questions across all of ${L.name}. Score 75% to earn your ${lvKey} badge${lvKey === "A1" ? " and open Line A2" : ""}.${S.done[ex] ? ` Best: ${S.done[ex].best}%` : ""}</p><button class="btn ${exDone ? "ghost" : ""}" data-start="${ex}">${exDone ? "Retake exam" : "Take the exam"}</button></div></section>`;
+  }
+  h += `<p class="note">Sprachbahn covers the core grammar, vocabulary and situations of CEFR levels A1 and A2. Pair it with real German (podcasts, shows, conversations) to go further.</p>`;
+  return h;
+}
+function lessonSheet(id) {
+  const L = SEQ[SEQI[id]];
+  if (!unlocked(id)) { sfx("bad"); toast("Locked. Finish the stop before this one first."); return; }
+  const u = L.u ? unitOf(L.u) : null; const d = S.done[id];
+  const info = { w1: "About 12 exercises: word cards, picking, matching and listening.", w2: "About 12 exercises: new words, typing and your first sentences.", gr: "Short drills on this unit's grammar. Read the guide first if it's new.", hs: "Dictation, speaking aloud and a short dialogue.", boss: "15 harder questions. No hints. Score 80% to pass.", exam: "25 questions across the whole level. Score 75% to pass." }[L.k];
+  modal(`<p class="kicker" style="color:${LV[L.lvl].hex}">${u ? `Station ${u.id} · ${esc(u.t)}` : LV[L.lvl].name}</p><h2>${esc(L.t)}</h2><p class="muted">${info}</p>${d ? `<p class="small">Completed ${d.n}× · best ${d.best}%</p>` : ""}
+  ${!S.set.relaxed && S.hearts === 0 ? `<p class="small" style="color:var(--bad)">You're out of hearts. Practise to win one back, or wait ${nextHeartMin()} min.</p>` : ""}
+  <div class="acts">${u ? `<button class="btn ghost" data-guide="${u.id}">${ic("book")} Guide</button>` : ""}<button class="btn" data-start="${id}">${ic("play")} ${d ? "Practise again" : "Start"}</button></div>`);
+}
+
+/* ================= practice ================= */
+function practicePools() {
+  const us = reachedUnits(); const ids = new Set(us.map(u => u.id));
+  const seen = (it) => S.srs[it.key];
+  return { us, vocab: VOCAB.filter(v => ids.has(v.u)), sents: SENTS.filter(v => ids.has(v.u)), cloze: CLOZE.filter(v => ids.has(v.u)),
+    due: Object.entries(S.srs).filter(([k, r]) => r.d <= today() && ITEM[k]).length, weak: Object.entries(S.srs).filter(([k, r]) => r.w && r.s < 3 && ITEM[k]).length, seen };
+}
+function viewPractice() {
+  const P = practicePools();
+  const cards = [
+    ["review", "Smart review", "Words and sentences you're about to forget, picked by spaced repetition.", "#1665d8", "refresh", P.due ? `${P.due} due today` : "Nothing due: you'll get a mix"],
+    ["mistakes", "Fix my mistakes", "Only the items you got wrong before, until they stick.", "#e5484d", "target", P.weak ? `${P.weak} to fix` : "No mistakes saved yet"],
+    ["listen", "Listening drill", "Hear it, then write it or pick it. Trains your ear for real speed.", "#0891b2", "ear", `${P.sents.length} sentences`],
+    ["speak", "Speaking drill", "Read sentences aloud and get instant feedback on each word.", "#e2001a", "mic", micOK() ? `${P.sents.length} sentences` : "Not available in this browser"],
+    ["verbs", "Verb trainer", "Fill in full conjugation tables. The fastest way to stop mixing up endings.", "#7c3aed", "pen", `${uniq(P.us.flatMap(u => u.VB)).length || 1} verbs unlocked`],
+    ["gender", "der · die · das", "Rapid-fire noun genders. Colour-coded so they stick.", "#14a05a", "shuffle", `${P.vocab.filter(v => v.art).length} nouns`],
+    ["grammar", "Grammar drill", "Fill-in-the-gap questions from every station you've reached.", "#ca8a04", "book", `${P.cloze.length} questions`],
+    ["blitz", "60-second blitz", "As many quick answers as you can in one minute. Beat your record.", "#f27a00", "clock", `Record: ${S.st.blitz || 0}`],
+  ];
+  return `<h1 class="ptitle">Practice</h1><p class="psub">Keep what you've learned. Each finished session earns XP${S.set.relaxed ? "" : " and wins back a heart"}. Practice uses only stations you've reached.</p>
+  <div class="grid2">${cards.map(([k, t, d, c, i, n], j) => `<button class="pcard ${j === 0 ? "hot" : ""}" data-practice="${k}" ${k === "speak" && !micOK() ? "disabled style='opacity:.55'" : ""}><span class="ic" style="background:${["#f2c14e", "#f4a261", "#e8704f", "#f6c49b"][j % 4]}">${ic(i)}</span><h3>${t}</h3><p>${d}</p><span class="cnt">${n}</span></button>`).join("")}</div>`;
+}
+
+/* ================= words ================= */
+let WF = { q: "", f: "all", n: 80 };
+function wordRows() {
+  const q = norm(WF.q);
+  return VOCAB.filter(v => (WF.f === "all" || v.lvl === WF.f || (WF.f === "learned" && (S.srs[v.key] || {}).s >= 1) || (WF.f === "weak" && (S.srs[v.key] || {}).w)) && (!q || norm(v.de).includes(q) || norm(v.en).includes(q)));
+}
+function wordList() {
+  const rows = wordRows();
+  const html = rows.slice(0, WF.n).map(v => { const s = (S.srs[v.key] || {}).s || 0; const de = v.art ? `<span class="art-${v.art}">${v.art}</span> ${esc(v.noun)}` : esc(v.de);
+    return `<div class="wrow"><button class="spk" data-say="${esc(v.de)}" aria-label="Play ${esc(v.de)}">${ic("spk")}</button><div class="de">${de}</div><div class="en">${esc(v.en)}</div><div class="meta"><span class="tag">${v.lvl} · Station ${v.u}</span> <span class="dots" title="Strength ${s}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${s >= i ? "on" : ""}"></i>`).join("")}</span></div></div>`; }).join("");
+  return (html ? `<div class="wlist">${html}</div>` : `<div class="panel"><b>No words match.</b><p class="muted small" style="margin:4px 0 0">${WF.f === "learned" ? "Finish a lesson and the words you've practised appear here." : WF.f === "weak" ? "No weak words. Nice work!" : "Try another search."}</p></div>`) +
+    (rows.length > WF.n ? `<button class="btn ghost wide" style="margin-top:14px" data-more>Show more (${rows.length - WF.n} left)</button>` : "");
+}
+function viewWords() {
+  return `<h1 class="ptitle">Words</h1><p class="psub">All ${VOCAB.length} words of the course, with audio. Articles are colour-coded: <b class="art-der">der</b>, <b class="art-die">die</b>, <b class="art-das">das</b>.</p>
+  <label class="search">${ic("words")}<span class="sr">Search words</span><input id="wq" placeholder="Search German or English" value="${esc(WF.q)}" autocomplete="off"></label>
+  <div class="chips">${[["all", "All"], ["A1", "A1"], ["A2", "A2"], ["learned", "Learned"], ["weak", "Needs work"]].map(([k, t]) => `<button class="chip" data-wf="${k}" aria-pressed="${WF.f === k}">${t}</button>`).join("")}</div><div id="wl">${wordList()}</div>`;
+}
+
+/* ================= grammar ================= */
+function guideHTML(u) {
+  const out = []; let tbl = null;
+  const flush = () => { if (tbl) { out.push(`<div class="tw"><table>${tbl.map((r, i) => `<tr>${r.map(c => r.hd ? `<th>${md(c)}</th>` : `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</table></div>`); tbl = null; } };
+  for (const l of lines(u.g)) {
+    if (l.startsWith("|")) { const hd = l.startsWith("|#"); const cells = l.replace(/^\|#?|\|$/g, "").split("|").map(s => s.trim()); cells.hd = hd; (tbl = tbl || []).push(cells); continue; }
+    flush();
+    if (l.startsWith("## ")) out.push(`<h3>${md(l.slice(3))}</h3>`);
+    else if (l.startsWith("* ")) { const [de, en] = l.slice(2).split(" = "); out.push(`<div class="ex"><button class="spk" data-say="${esc(de)}" aria-label="Play">${ic("spk")}</button><div class="t"><b>${md(de)}</b><span>${md(en || "")}</span></div></div>`); }
+    else if (l.startsWith("> ")) out.push(`<div class="tip">${md(l.slice(2))}</div>`);
+    else if (l.startsWith("- ")) out.push(`<ul><li>${md(l.slice(2))}</li></ul>`);
+    else out.push(`<p>${md(l)}</p>`);
+  }
+  flush(); return out.join("");
+}
+function viewGrammar() {
+  if (VARG) {
+    const u = unitOf(VARG); if (!u) return "";
+    S.seenGuide[u.id] = 1; save();
+    const nxt = SEQ.find(l => l.u === u.id && l.k === "gr");
+    return `<button class="back" data-view="grammar">${ic("arrow")} All guides</button><p class="kicker" style="color:${LV[u.lvl].hex};margin-top:14px">${u.lvl} · Station ${u.id}</p><h1 class="ptitle" style="margin-top:0">${esc(u.t)}</h1><p class="psub">${esc(u.s)}. Tap the speaker on any example to hear it.</p>
+    <article class="guide">${guideHTML(u)}</article>
+    <h3 class="sec">Words in this station</h3><div class="wlist">${u.V.map(v => `<div class="wrow"><button class="spk" data-say="${esc(v.de)}" aria-label="Play">${ic("spk")}</button><div class="de">${v.art ? `<span class="art-${v.art}">${v.art}</span> ${esc(v.noun)}` : esc(v.de)}</div><div class="en">${esc(v.en)}</div><div></div></div>`).join("")}</div>
+    <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><button class="btn" data-node="${nxt.id}">${ic("play")} Practise this grammar</button>${u.id > 1 ? `<button class="btn ghost" data-guide="${u.id - 1}">Previous</button>` : ""}${u.id < UNITS.length ? `<button class="btn ghost" data-guide="${u.id + 1}">Next guide</button>` : ""}</div>`;
+  }
+  return `<h1 class="ptitle">Grammar guides</h1><p class="psub">Short, example-first explanations for every station. Read one before its grammar lesson, and come back whenever something feels shaky.</p>
+  ${["A1", "A2"].map(k => `<h3 class="sec">${LV[k].name}</h3><div class="glist">${UNITS.filter(u => u.lvl === k).map(u => `<button class="gitem" data-guide="${u.id}"><span class="n" style="background:${LV[k].c}">${u.id}</span><div><b>${esc(u.t)}</b><span>${esc(u.s)}</span></div></button>`).join("")}</div>`).join("")}`;
+}
+
+/* ================= profile ================= */
+function viewProfile() {
+  const L = level(); const acc = S.st.answered ? Math.round(S.st.correct / S.st.answered * 100) : 0;
+  const tiles = [["fire", "#f4a261", S.best, "Best streak"], ["bolt", "#f2c14e", S.xp, "Total XP"], ["words", "#e8704f", learnedWords(), "Words learned"], ["target", "#f6c49b", acc + "%", "Accuracy"]];
+  const sw = (k, t, d) => `<div class="set"><div><b>${t}</b><span>${d}</span></div><button class="sw" role="switch" aria-checked="${!!S.set[k]}" data-sw="${k}" aria-label="${t}"></button></div>`;
+  const seg = (k, opts, t, d) => `<div class="set"><div><b>${t}</b><span>${d}</span></div><div class="seg">${opts.map(([v, l]) => `<button data-seg="${k}" data-v="${v}" aria-pressed="${String(S.set[k] ?? S[k]) === String(v)}">${l}</button>`).join("")}</div></div>`;
+  const voiceOpts = [["auto", "Auto"], ["device", "Device"]].concat(VOICE.tts ? [["claude", "Claude"]] : []);
+  return `<div class="phead"><span class="avatar">${esc((S.name || "?")[0].toUpperCase())}</span><div style="flex:1"><label class="sr" for="pname">Your name</label><input id="pname" value="${esc(S.name)}" placeholder="Your name" maxlength="30"><div class="muted">Level ${L} · ${isDone("A2x") ? "A2 certified" : isDone("A1x") ? "A1 certified · on Line A2" : "on Line A1"}</div></div></div>
+  <div class="tiles">${tiles.map(([i, c, v, t]) => `<div class="tile"><span style="color:${c}">${icf(i)}</span><div><b>${v}</b><span>${t}</span></div></div>`).join("")}</div>
+  <div class="panel"><h3>Last 7 days</h3>${weekHTML()}</div>
+  <h3 class="sec">Badges · ${Object.keys(S.ach).length}/${ACH.length}</h3>
+  <div class="achs">${ACH.map(([id, t, d, c, i]) => `<div class="ach ${S.ach[id] ? "" : "no"}"><span class="med" style="background:${c}">${ic(i)}</span><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+  <h3 class="sec">Settings</h3>
+  ${seg("goal", [[10, "10"], [30, "30"], [50, "50"], [100, "100"]], "Daily goal (XP)", "10 is casual, 100 is intense.")}
+  ${sw("sfx", "Sound effects", "Chimes for right and wrong answers.")}
+  ${sw("speak", "Speaking exercises", micOK() || !MIC.kind ? (MIC.kind ? "Read sentences aloud and get checked." : "This browser can't listen here. Chrome or Edge works best.") : "Read sentences aloud and get checked.")}
+  ${sw("relaxed", "Relaxed mode", "No hearts: learn at your own pace without penalties.")}
+  ${seg("voice", voiceOpts, "German voice", VOICE.browser ? `Device voice: ${esc(VOICE.browser.name)}` : VOICE.tts ? "No German voice on this device, so Claude's voice is used." : "No German voice found. Install one in your system's speech settings.")}
+  ${seg("rate", [[0.8, "Slow"], [0.95, "Normal"], [1.1, "Fast"]], "Speaking speed", "The turtle button always plays extra slow.")}
+  <div class="set"><div><b>Test the audio</b><span>You should hear a German sentence.</span></div><button class="btn ghost" data-say="Hallo! Ich bin deine Deutschlehrerin.">${ic("spk")} Play</button></div>
+  <div class="set"><div><b>Your progress</b><span>${cloud ? "Saved to your Claude account and this browser." : "Saved in this browser."}</span></div><button class="btn ghost" id="reset" style="color:var(--bad)">Reset</button></div>`;
+}
+
+/* ================= bindings ================= */
+function bindView() {
+  const v = $("#view");
+  v.querySelectorAll("[data-node]").forEach(b => b.onclick = () => lessonSheet(b.dataset.node));
+  v.querySelectorAll("[data-practice]").forEach(b => b.onclick = () => startPractice(b.dataset.practice));
+  const wq = $("#wq"); if (wq) wq.oninput = () => { WF.q = wq.value; WF.n = 80; $("#wl").innerHTML = wordList(); };
+  v.querySelectorAll("[data-wf]").forEach(b => b.onclick = () => { WF.f = b.dataset.wf; WF.n = 80; render(); });
+  const pn = $("#pname"); if (pn) pn.onchange = () => { S.name = pn.value.trim(); save(); render(); };
+  v.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { S.set[b.dataset.sw] = !S.set[b.dataset.sw]; save(); render(); });
+  v.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => { const k = b.dataset.seg, val = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; if (k === "goal") S.goal = val; else S.set[k] = val; save(); render(); });
+  const r = $("#reset"); if (r) r.onclick = () => modal(`<h2>Reset all progress?</h2><p class="muted">XP, streak, badges and word strength will be deleted. This can't be undone.</p><div class="acts"><button class="btn ghost" data-close>Keep my progress</button><button class="btn bad" id="doreset">Reset</button></div>`, (m) => $("#doreset", m).onclick = () => { const set = S.set; S = fresh(); S.set = set; save(); closeModal(); go("learn"); toast("Progress reset. Viel Erfolg!"); });
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-guide]"); if (g) { closeModal(); go("grammar", +g.dataset.guide); return; }
+  const s = e.target.closest("[data-start]"); if (s) { closeModal(); startLesson(s.dataset.start); return; }
+  if (e.target.closest("[data-more]")) { WF.n += 120; $("#wl").innerHTML = wordList(); }
+});
+window.addEventListener("hashchange", () => { fromHash(); render(); });
+
+/* ================= exercise renderers ================= */
+const kick = (t, cls = "") => `<p class="kicker ${cls}">${t}</p>`;
+const sayRow = (de, sub, big = true) => `<div class="say"><button class="spk ${big ? "big" : ""}" data-say="${esc(de)}" aria-label="Play audio">${ic("spk")}</button><button class="spk slow" data-say="${esc(de)}" data-slow="1" aria-label="Play slowly">${ic("slow")}</button>${sub !== null ? `<div class="txt">${sub}</div>` : ""}</div>`;
+const deHTML = (v) => v.art ? `<span class="art-${v.art}">${v.art}</span> ${esc(v.noun)}` : esc(v.de);
+const filled = (c, a) => c.q.replace("___", a).replace(/^[^ ]+ = /, "").replace(/\s*\([^)]*\)/g, "").replace(/\s+–\s+.*$/, (m) => m);
+const umlauts = `<div class="uml" aria-label="Special letters">${["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map(c => `<button type="button" data-ch="${c}">${c}</button>`).join("")}</div>`;
+function bindUml(el, inp) { el.querySelectorAll("[data-ch]").forEach(b => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s; inp.value = inp.value.slice(0, s) + b.dataset.ch + inp.value.slice(en); inp.focus(); inp.setSelectionRange(s + 1, s + 1); inp.dispatchEvent(new Event("input")); }; }); }
+function optsUI(el, opts, api, onPick, cls = "") {
+  const box = document.createElement("div"); box.className = "opts " + cls;
+  box.innerHTML = opts.map((o, i) => `<button class="opt ${cls === "g3" ? "big3" : ""}" aria-pressed="false" data-i="${i}">${cls === "g3" ? "" : `<span class="k">${i + 1}</span>`}<span>${esc(o)}</span></button>`).join("");
+  el.appendChild(box); let sel = null;
+  box.querySelectorAll(".opt").forEach(b => b.onclick = () => { if ($("#cont")) return; box.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); sel = opts[+b.dataset.i]; sfx("tap"); onPick && onPick(sel); api.setReady(true); });
+  return { get: () => sel, mark(ans) { box.querySelectorAll(".opt").forEach(b => { const o = opts[+b.dataset.i]; if (o === ans) b.classList.add("right"); else if (o === sel) b.classList.add("wrong"); }); } };
+}
+function inputUI(el, api, ph) {
+  const w = document.createElement("div"); w.innerHTML = `<label class="sr" for="ans">Your answer</label><input id="ans" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph || "Type in German"}">${umlauts}`;
+  el.appendChild(w); const inp = $("#ans", w); bindUml(w, inp);
+  inp.oninput = () => api.setReady(inp.value.trim().length > 0);
+  setTimeout(() => inp.focus(), 60); return inp;
+}
+function tilesUI(el, tiles, api, speakTiles) {
+  const w = document.createElement("div"); w.innerHTML = `<div class="answer" id="aline" aria-label="Your answer"></div><div class="bank" id="bank"></div>`; el.appendChild(w);
+  const chosen = [];
+  const draw = () => {
+    $("#aline", w).innerHTML = chosen.map((ti, p) => `<button class="tile2" data-p="${p}">${esc(tiles[ti])}</button>`).join("");
+    $("#bank", w).innerHTML = tiles.map((t, i) => `<button class="tile2 ${chosen.includes(i) ? "used" : ""}" data-i="${i}" ${chosen.includes(i) ? 'tabindex="-1" aria-hidden="true"' : ""}>${esc(t)}</button>`).join("");
+    api.setReady(chosen.length > 0);
+  };
+  w.onclick = (e) => { if ($("#cont")) return; const b = e.target.closest(".tile2"); if (!b) return; if (b.dataset.i != null) { chosen.push(+b.dataset.i); if (speakTiles) say(tiles[+b.dataset.i]); else sfx("tap"); } else chosen.splice(+b.dataset.p, 1); draw(); };
+  draw(); return () => chosen.map(i => tiles[i]);
+}
+const sameToks = (a, b) => a.map(x => x.toLowerCase()).join(" ") === b.map(x => x.toLowerCase()).join(" ");
+
+const RENDER = {
+  intro(el, E, api) {
+    const v = E.v;
+    el.innerHTML = kick("NEW WORD", "new") + `<div class="wordcard"><button class="spk big" data-say="${esc(v.de)}" aria-label="Play">${ic("spk")}</button><div class="w">${deHTML(v)}</div><div class="e">${esc(v.en)}</div>${v.art ? `<p class="tip">${{ der: "Masculine: der words are blue", die: "Feminine: die words are red", das: "Neuter: das words are green" }[v.art]}. Learn the article with the noun.</p>` : ""}</div>`;
+    say(v.de); api.setReady(true); api.check = () => ({ ok: true });
+  },
+  mc_en(el, E, api) {
+    el.innerHTML = kick("WHAT DOES THIS MEAN?") + sayRow(E.v.de, deHTML(E.v)); say(E.v.de);
+    const o = optsUI(el, E.opts, api); api.check = () => { o.mark(E.ans); return { ok: o.get() === E.ans, sol: E.ans, audio: E.v.de }; };
+  },
+  mc_de(el, E, api) {
+    el.innerHTML = kick("SELECT THE GERMAN") + `<h2 class="q">“${esc(strip(E.v.en))}”</h2>`;
+    const o = optsUI(el, E.opts, api, (s) => say(s)); api.check = () => { o.mark(E.ans); return { ok: o.get() === E.ans, sol: E.ans, audio: E.v.de }; };
+  },
+  listen_pick(el, E, api) {
+    el.innerHTML = kick("WHAT DO YOU HEAR?") + sayRow(E.v.de, `<span class="muted" style="font-weight:500;font-size:17px">Tap to listen again</span>`); say(E.v.de);
+    const o = optsUI(el, E.opts, api); api.check = () => { o.mark(E.ans); return { ok: o.get() === E.ans, sol: E.ans, extra: E.v.en }; };
+  },
+  gender(el, E, api) {
+    el.innerHTML = kick("DER, DIE OR DAS?") + `<h2 class="q">___ ${esc(E.v.noun)} <span class="muted" style="font-weight:500;font-size:.7em">(${esc(E.v.en)})</span></h2>`;
+    const o = optsUI(el, ["der", "die", "das"], api, null, "g3");
+    api.check = () => { o.mark(E.v.art); return { ok: o.get() === E.v.art, sol: E.v.de, audio: E.v.de }; };
+  },
+  type_de(el, E, api) {
+    el.innerHTML = kick("WRITE THIS IN GERMAN") + `<h2 class="q">“${esc(strip(E.v.en))}”</h2>`;
+    const inp = inputUI(el, api, E.v.art ? "Include der, die or das" : "Type in German");
+    api.check = () => { inp.disabled = true; let r = judgeText(inp.value, [E.v.de]); if (!r.ok && E.v.art && judgeText(inp.value, [E.v.noun]).ok) r = { ok: true, note: "Remember the article: " + E.v.de }; return Object.assign(r, { sol: E.v.de, audio: E.v.de }); };
+  },
+  match(el, E, api) {
+    el.innerHTML = kick("TAP THE MATCHING PAIRS") + `<div class="match" id="mt"></div>`;
+    const L = shuffle(E.items), R = shuffle(E.items); let a = null, b = null, left = E.items.length; const bad = new Set();
+    $("#mt", el).innerHTML = L.map((v, i) => `<button class="opt" data-side="l" data-k="${esc(v.key)}" style="grid-column:1;grid-row:${i + 1}">${deHTML(v)}</button>`).join("") + R.map((v, i) => `<button class="opt" data-side="r" data-k="${esc(v.key)}" style="grid-column:2;grid-row:${i + 1}">${esc(strip(v.en))}</button>`).join("");
+    $("#mt", el).onclick = (e) => {
+      const t = e.target.closest(".opt"); if (!t || t.classList.contains("gone")) return;
+      if (t.dataset.side === "l") { a && a.setAttribute("aria-pressed", "false"); a = t; say(ITEM[t.dataset.k].de); } else { b && b.setAttribute("aria-pressed", "false"); b = t; sfx("tap"); }
+      t.setAttribute("aria-pressed", "true");
+      if (a && b) {
+        if (a.dataset.k === b.dataset.k) { [a, b].forEach(x => { x.classList.add("gone"); x.setAttribute("aria-pressed", "false"); }); left--; sfx("ok"); }
+        else { bad.add(a.dataset.k); bad.add(b.dataset.k); const p = [a, b]; p.forEach(x => { x.classList.add("flash"); x.setAttribute("aria-pressed", "false"); }); setTimeout(() => p.forEach(x => x.classList.remove("flash")), 450); sfx("bad"); }
+        a = b = null;
+        if (!left) { api.check = () => ({ ok: !bad.size, noPenalty: true, badKeys: [...bad], extra: bad.size ? "Some pairs took a second try. They'll come back in review." : "" }); E.keys = E.items.map(v => v.key); api.ready = true; setTimeout(() => doCheck(), 250); }
+      }
+    };
+  },
+  build(el, E, api) {
+    el.innerHTML = kick("TRANSLATE THIS SENTENCE") + `<h2 class="q">“${esc(strip(E.s.en))}”</h2>`;
+    const get = tilesUI(el, E.tiles, api, true);
+    api.check = () => ({ ok: sameToks(get(), E.target), sol: E.s.de, audio: E.s.de });
+  },
+  build_en(el, E, api) {
+    el.innerHTML = kick("TRANSLATE INTO ENGLISH") + sayRow(E.s.de, esc(E.s.de)); say(E.s.de);
+    const get = tilesUI(el, E.tiles, api, false);
+    api.check = () => ({ ok: sameToks(get(), E.target), sol: strip(E.s.en) });
+  },
+  listen_type(el, E, api) {
+    el.innerHTML = kick("TYPE WHAT YOU HEAR") + sayRow(E.s.de, `<span class="muted" style="font-weight:500;font-size:17px">Listen, then write it in German</span>`); say(E.s.de);
+    const inp = inputUI(el, api, "Type in German");
+    api.check = () => { inp.disabled = true; return Object.assign(judgeText(inp.value, [E.s.de]), { sol: E.s.de, extra: "“" + E.s.en + "”" }); };
+  },
+  cloze_mc(el, E, api) {
+    const parts = esc(E.c.q).split("___");
+    el.innerHTML = kick("FILL THE GAP") + `<p class="cloze">${parts[0]}<span class="gap" id="gap">&nbsp;</span>${parts[1] || ""}</p>`;
+    const o = optsUI(el, E.opts, api, (s) => $("#gap").textContent = s);
+    api.check = () => { o.mark(E.c.a); return { ok: o.get() === E.c.a, sol: E.c.q.replace("___", E.c.a), audio: filled(E.c, E.c.a) }; };
+  },
+  cloze_type(el, E, api) {
+    const parts = esc(E.c.q).split("___");
+    el.innerHTML = kick("TYPE THE MISSING PART") + `<p class="cloze">${parts[0]}<span class="gap" id="gap">&nbsp;</span>${parts[1] || ""}</p>`;
+    const inp = inputUI(el, api, "Missing word"); const g = $("#gap");
+    inp.addEventListener("input", () => g.textContent = inp.value || " ");
+    api.check = () => { inp.disabled = true; return Object.assign(judgeText(inp.value, [E.c.a]), { sol: E.c.q.replace("___", E.c.a), audio: filled(E.c, E.c.a) }); };
+  },
+  conj(el, E, api) {
+    const P = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"]; const [base, tag] = E.name.split(" (");
+    el.innerHTML = kick("CONJUGATE THE VERB") + `<h2 class="q">${esc(base)}${tag ? ` <span class="muted" style="font-size:.6em">${tag.startsWith("Prät") ? "past tense (Präteritum)" : ""}</span>` : E.name === "würden" ? ` <span class="muted" style="font-size:.6em">would (Konjunktiv II)</span>` : ` <span class="muted" style="font-size:.6em">present tense</span>`}</h2>
+    <div class="conj">${P.map((p, i) => `<label for="cj${i}">${p}</label><input id="cj${i}" class="inp" autocomplete="off" autocapitalize="off" spellcheck="false">`).join("")}</div>${umlauts}`;
+    const ins = P.map((_, i) => $("#cj" + i, el)); let last = ins[0];
+    ins.forEach((x, i) => { x.onfocus = () => last = x; x.oninput = () => api.setReady(ins.every(y => y.value.trim())); x.onkeydown = (e) => { if (e.key === "Enter" && i < 5 && !ins.every(y => y.value.trim())) { e.preventDefault(); e.stopPropagation(); ins[i + 1].focus(); } }; });
+    el.querySelectorAll("[data-ch]").forEach(b => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const s = last.selectionStart ?? last.value.length; last.value = last.value.slice(0, s) + b.dataset.ch + last.value.slice(s); last.focus(); last.dispatchEvent(new Event("input")); }; });
+    setTimeout(() => ins[0].focus(), 60);
+    api.check = () => { let all = true; ins.forEach((x, i) => { const r = judgeText(x.value, [E.forms[i]]); x.disabled = true; x.classList.add(r.ok ? "right" : "wrong"); if (!r.ok) { all = false; x.value = x.value + "  →  " + E.forms[i]; } }); return { ok: all, sol: all ? "" : P.map((p, i) => `${p.split("/")[0]} ${E.forms[i]}`).join(", "), audio: P.map((p, i) => `${p.split("/")[0]} ${E.forms[i]}`).join(", ") }; };
+  },
+  dlg(el, E, api) {
+    const D = E.u.D; const ans = {};
+    el.innerHTML = kick("READ AND LISTEN") + `<div style="margin-bottom:12px"><button class="btn ghost" data-say="${esc(D.lines.map(l => l.t).join(" "))}">${ic("play")} Play the whole dialogue</button></div>
+    <div class="dlg">${D.lines.map(l => `<div class="bub ${l.s}"><span class="who" style="background:${l.s === "A" ? "var(--a2)" : "var(--a1)"}">${l.s}</span><div class="txt">${esc(l.t)}<button data-say="${esc(l.t)}" aria-label="Play line">${ic("spk")}</button></div></div>`).join("")}</div>
+    <p class="kicker">TRUE OR FALSE?</p>${D.qs.map((q, i) => `<div class="tfq"><span>${esc(q.t)}</span><div class="seg" data-q="${i}"><button data-v="1" aria-pressed="false">Richtig</button><button data-v="0" aria-pressed="false">Falsch</button></div></div>`).join("")}`;
+    el.querySelectorAll(".seg[data-q]").forEach(g => g.onclick = (e) => { const b = e.target.closest("button"); if (!b || $("#cont")) return; g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); ans[g.dataset.q] = b.dataset.v === "1"; sfx("tap"); api.setReady(Object.keys(ans).length === D.qs.length); });
+    api.check = () => { const ok = D.qs.every((q, i) => ans[i] === q.a); return { ok, sol: ok ? "" : D.qs.map(q => `${q.t} → ${q.a ? "Richtig" : "Falsch"}`).join(" · ") }; };
+  },
+  speak(el, E, api) {
+    let tries = 0, heard = "", busy = false, evald = false, stopT = 0;
+    el.innerHTML = kick("SPEAK THIS SENTENCE") + sayRow(E.s.de, `${esc(E.s.de)}<span class="sub">${esc(E.s.en)}</span>`) +
+      `<button class="mic" id="mic" aria-label="Start speaking">${ic("mic")}</button><p class="live" id="live">Tap the microphone, then read the sentence aloud.</p><div class="heard" id="heard"></div>`;
+    say(E.s.de);
+    const mic = $("#mic", el), live = $("#live", el), out = $("#heard", el);
+    const evaluate = () => {
+      if (evald) return; evald = true; busy = false; mic.classList.remove("on"); clearTimeout(stopT);
+      if (!heard.trim()) { live.textContent = "I didn't catch anything. Tap the mic and speak a bit louder."; evald = false; return; }
+      const r = judgeSpeech(heard, E.s.de); tries++;
+      out.innerHTML = r.res.map(x => `<span class="${x.hit ? "g" : "b"}">${esc(x.w)}</span>`).join(" ");
+      live.textContent = `We heard: “${heard.trim()}”`;
+      if (r.ok) setTimeout(() => doCheck({ ok: true, extra: `Pronunciation match: ${Math.round(r.score * 100)}%` }), 500);
+      else if (tries >= 2) setTimeout(() => doCheck({ ok: false, noPenalty: true, sol: E.s.de, extra: "The red words weren't recognised. Listen with the turtle button and copy the rhythm." }), 700);
+      else { live.textContent += " · Red words need work. Listen again and have another go."; evald = false; }
+    };
+    MIC.onPartial = (t) => { live.textContent = (heard + " " + t).trim(); };
+    MIC.onFinal = (t) => { heard = (heard + " " + t).trim(); live.textContent = heard; };
+    MIC.onEnd = (why) => { if (busy) evaluate(); if (why === "not-allowed") { toast("Microphone blocked. Allow it in your browser to use speaking."); } };
+    mic.onclick = () => {
+      if ($("#cont")) return;
+      if (busy) { micStop().then(() => setTimeout(evaluate, 300)); return; }
+      heard = ""; evald = false; busy = true; out.innerHTML = ""; live.textContent = "Listening… tap again when you're done."; mic.classList.add("on");
+      try { speechSynthesis.cancel(); } catch (e) {}
+      micStart().catch((e) => { busy = false; mic.classList.remove("on"); const c = (e && (e.code || e.message)) || ""; if (/not_granted/.test(c)) { S.set.speak = false; save(); toast("Microphone permission declined. Speaking exercises are now off (turn them on in Profile)."); LS.skipSpeak = true; LS.i++; LS.done++; showEx(); } else live.textContent = "Couldn't start the microphone. Tap to try again."; });
+      stopT = setTimeout(() => { if (busy) micStop().then(() => setTimeout(evaluate, 300)); }, 9000);
+    };
+  },
+};
+
+/* ================= exercise builders ================= */
+const strip = (s) => s.replace(/\s*\([^)]*\)/g, "").trim();
+function others(field, it, n, pool) {
+  const base = norm(strip(it[field]));
+  const cand = uniq(shuffle(pool).map(x => strip(x[field])).filter(x => norm(x) !== base));
+  const more = uniq(shuffle(VOCAB.filter(x => x.lvl === it.lvl)).map(x => strip(x[field])).filter(x => norm(x) !== base && !cand.includes(x)));
+  return [...cand, ...more].slice(0, n);
+}
+const toks = (s) => strip(s).replace(/[.,!?;:]/g, "").split(/\s+/).filter(Boolean);
+function ex(t, o) { return Object.assign({ t }, o); }
+function vEx(t, v, pool) {
+  pool = pool || unitOf(v.u).V;
+  if (t === "mc_en") return ex(t, { v, opts: shuffle([strip(v.en), ...others("en", v, 3, pool)]), ans: strip(v.en), key: v.key });
+  if (t === "mc_de" || t === "listen_pick") return ex(t, { v, opts: shuffle([v.de, ...others("de", v, 3, pool)]), ans: v.de, key: v.key });
+  return ex(t, { v, key: v.key });
+}
+function sEx(t, s, nDis) {
+  if (t === "build" || t === "build_en") {
+    const de = t === "build"; const target = toks(de ? s.de : s.en);
+    const pool = SENTS.filter(x => x !== s && (de ? true : true)).flatMap(x => toks(de ? x.de : x.en));
+    const low = new Set(target.map(w => w.toLowerCase()));
+    const dis = uniq(shuffle(pool).filter(w => !low.has(w.toLowerCase()))).slice(0, nDis ?? 3);
+    return ex(t, { s, target, tiles: shuffle([...target, ...dis]), key: s.key });
+  }
+  return ex(t, { s, key: s.key });
+}
+function cEx(t, c) { return ex(t, { c, opts: shuffle([c.a, ...c.o]), key: c.key }); }
+const vbEx = (name) => ex("conj", { name, forms: VERBS[name].split(",") });
+const cyc = (arr, n) => { const out = []; let p = shuffle(arr); while (out.length < n && arr.length) { if (!p.length) p = shuffle(arr); out.push(p.pop()); } return out; };
+
+function buildLesson(L) {
+  const u = L.u ? unitOf(L.u) : null; const q = [];
+  const sp = micOK();
+  if (L.k === "w1" || L.k === "w2") {
+    const half = Math.ceil(u.V.length / 2); const A = L.k === "w1" ? u.V.slice(0, half) : u.V.slice(half); const all = u.V;
+    const intro = A.slice(0, L.k === "w1" ? 4 : 3);
+    intro.forEach(v => { q.push(vEx("intro", v)); q.push(vEx(L.k === "w1" ? "mc_en" : "mc_de", v)); });
+    const rest = [];
+    cyc(A, 2).forEach(v => rest.push(vEx("listen_pick", v)));
+    cyc(A, 2).forEach(v => rest.push(vEx(L.k === "w1" ? "mc_de" : "type_de", v)));
+    const nouns = A.filter(v => v.art); cyc(nouns, Math.min(2, nouns.length)).forEach(v => rest.push(vEx("gender", v)));
+    rest.push(ex("match", { items: pick(L.k === "w1" ? A : all, 5) }));
+    if (L.k === "w1") cyc(A, 1).forEach(v => rest.push(vEx("type_de", v)));
+    else { u.X.slice(0, 3).forEach(s => rest.push(sEx("build", s, 1))); rest.push(sEx("build_en", u.X[3], 2)); }
+    q.push(...shuffle(rest));
+  } else if (L.k === "gr") {
+    const cs = shuffle(u.C);
+    cs.slice(0, 6).forEach(c => q.push(cEx("cloze_mc", c)));
+    cs.slice(6, 8).forEach(c => q.push(cEx("cloze_type", c)));
+    u.VB.slice(0, 2).forEach(n => q.push(vbEx(n)));
+    if (!u.VB.length) cs.slice(8, 10).forEach(c => q.push(cEx("cloze_mc", c)));
+    u.X.slice(5, 7).forEach(s => q.push(sEx("build", s, 3)));
+    return [...q.slice(0, 3), ...shuffle(q.slice(3))];
+  } else if (L.k === "hs") {
+    const xs = shuffle(u.X);
+    xs.slice(0, 3).forEach(s => q.push(sEx("listen_type", s)));
+    if (sp) xs.slice(3, 6).forEach(s => q.push(sEx("speak", s)));
+    else xs.slice(3, 5).forEach(s => q.push(sEx("build", s, 2)));
+    xs.slice(6, 8).forEach(s => q.push(sEx("build_en", s, 3)));
+    cyc(u.V, 2).forEach(v => q.push(vEx("listen_pick", v)));
+    const sh = shuffle(q); sh.push(ex("dlg", { u })); return sh;
+  } else if (L.k === "boss") {
+    cyc(u.V, 3).forEach(v => q.push(vEx("type_de", v)));
+    const cs = shuffle(u.C); cs.slice(0, 3).forEach(c => q.push(cEx("cloze_type", c))); cs.slice(3, 5).forEach(c => q.push(cEx("cloze_mc", c)));
+    shuffle(u.X).slice(0, 3).forEach(s => q.push(sEx("build", s, 4)));
+    shuffle(u.X).slice(0, 2).forEach(s => q.push(sEx("listen_type", s)));
+    const nouns = u.V.filter(v => v.art); if (nouns.length) q.push(vEx("gender", pick(nouns, 1)[0])); else q.push(vEx("mc_de", pick(u.V, 1)[0]));
+    if (u.VB.length) q.push(vbEx(pick(u.VB, 1)[0])); else q.push(vEx("mc_en", pick(u.V, 1)[0]));
+    return shuffle(q);
+  } else if (L.k === "exam") {
+    const us = UNITS.filter(x => x.lvl === L.lvl);
+    const C = us.flatMap(x => x.C), X = us.flatMap(x => x.X), V = us.flatMap(x => x.V);
+    pick(C, 11).forEach((c, i) => q.push(cEx(i < 6 ? "cloze_type" : "cloze_mc", c)));
+    pick(X, 8).forEach((s, i) => q.push(sEx(i < 5 ? "build" : "listen_type", s, 3)));
+    pick(V, 6).forEach((v, i) => q.push(vEx(i < 4 ? "type_de" : "mc_en", v, V)));
+    return shuffle(q);
+  }
+  return q;
+}
+function buildPractice(mode) {
+  const P = practicePools(); const q = [];
+  const mixFor = (it) => it.key.startsWith("v:") ? vEx(pick(["mc_de", "type_de", "listen_pick", "mc_en"], 1)[0], it, P.vocab) : it.key.startsWith("s:") ? sEx(pick(["build", "listen_type", "build_en"], 1)[0], it, 3) : cEx(pick(["cloze_type", "cloze_mc"], 1)[0], it);
+  if (mode === "review" || mode === "mistakes") {
+    let ks = Object.entries(S.srs).filter(([k, r]) => ITEM[k] && (mode === "review" ? r.d <= today() : r.w && r.s < 3)).sort((a, b) => a[1].s - b[1].s).map(([k]) => k);
+    if (mode === "review" && ks.length < 10) ks = uniq([...ks, ...Object.entries(S.srs).filter(([k]) => ITEM[k]).sort((a, b) => a[1].s - b[1].s).map(([k]) => k)]);
+    if (!ks.length) ks = [...P.vocab.slice(0, 8), ...P.sents.slice(0, 4)].map(x => x.key);
+    shuffle(ks.slice(0, 14)).slice(0, 12).forEach(k => q.push(mixFor(ITEM[k])));
+    if (mode === "review" && q.length < 10) { const have = new Set(ks); shuffle([...P.vocab, ...P.sents, ...P.cloze]).filter(it => !have.has(it.key)).slice(0, 10 - q.length).forEach(it => q.push(mixFor(it))); }
+  } else if (mode === "listen") { cyc(P.sents, 6).forEach(s => q.push(sEx("listen_type", s))); cyc(P.vocab, 4).forEach(v => q.push(vEx("listen_pick", v, P.vocab))); }
+  else if (mode === "speak") cyc(P.sents, 8).forEach(s => q.push(sEx("speak", s)));
+  else if (mode === "verbs") { const vb = uniq(P.us.flatMap(u => u.VB)); cyc(vb.length ? vb : ["sein", "haben"], 4).forEach(n => q.push(vbEx(n))); }
+  else if (mode === "gender") cyc(P.vocab.filter(v => v.art), 12).forEach(v => q.push(vEx("gender", v)));
+  else if (mode === "grammar") cyc(P.cloze, 10).forEach((c, i) => q.push(cEx(i % 3 ? "cloze_mc" : "cloze_type", c)));
+  else if (mode === "blitz") { for (let i = 0; i < 60; i++) { const r = rnd(4); const v = pick(P.vocab, 1)[0]; q.push(r === 0 && v.art ? vEx("gender", v) : r === 1 ? cEx("cloze_mc", pick(P.cloze, 1)[0]) : vEx(r === 2 ? "mc_de" : "mc_en", v, P.vocab)); } }
+  return shuffle(q);
+}
+
+/* ================= session engine ================= */
+let LS = null;
+function startLesson(id) {
+  const L = SEQ[SEQI[id]]; if (!L) return;
+  if (!unlocked(id)) { toast("Locked. Finish the stop before this one first."); return; }
+  const graded = L.k === "boss" || L.k === "exam";
+  if (!graded && !S.set.relaxed && S.hearts <= 0) return outOfHearts();
+  if (L.k === "gr" && L.u && !S.seenGuide[L.u] && !isDone(id)) {
+    return modal(`<p class="kicker">Before you start</p><h2>Read the guide first?</h2><p class="muted">This lesson drills the grammar of “${esc(unitOf(L.u).t)}”. The guide takes about 3 minutes and makes the drills much easier.</p><div class="acts"><button class="btn ghost" id="skipg">Start anyway</button><button class="btn" data-guide="${L.u}">${ic("book")} Read guide</button></div>`, (m) => $("#skipg", m).onclick = () => { S.seenGuide[L.u] = 1; closeModal(); startLesson(id); });
+  }
+  run({ id, L, mode: graded ? L.k : "lesson", q: buildLesson(L), title: L.t });
+}
+function startPractice(mode) {
+  if (mode === "speak" && !micOK()) return toast("Speaking isn't available in this browser. Try Chrome or Edge.");
+  if (mode === "mistakes" && !practicePools().weak) { toast("No saved mistakes yet, so here's a smart review instead."); mode = "review"; }
+  run({ id: null, mode: mode === "blitz" ? "blitz" : "practice", pmode: mode, q: buildPractice(mode), title: "Practice" });
+}
+function outOfHearts() {
+  modal(`<h2 style="color:var(--bad)">Out of hearts</h2><p class="muted">Mistakes are how you learn, but you've used all 5 hearts. A new heart arrives in ${nextHeartMin()} min, or win one back now with a quick review.</p><div class="acts"><button class="btn ghost" data-close>Later</button><button class="btn" id="earn">${ic("refresh")} Practise to earn a heart</button></div><p class="note">Prefer no hearts at all? Turn on Relaxed mode in Profile.</p>`, (m) => $("#earn", m).onclick = () => { closeModal(); startPractice("review"); });
+}
+function run(o) {
+  LS = Object.assign({ i: 0, done: 0, total: o.q.length, correct: 0, wrong: 0, combo: 0, comboMax: 0, t0: Date.now(), miss: [], skipSpeak: false, skipListen: false, retried: new Set() }, o);
+  if (LS.mode === "blitz") { LS.total = 60; LS.end = Date.now() + 60e3; }
+  const el = $("#lesson"); el.hidden = false; document.body.style.overflow = "hidden";
+  el.innerHTML = `<div class="lhd"><button class="xbtn" id="lx" aria-label="Quit lesson">${ic("x")}</button><div class="bar" role="progressbar" aria-label="Lesson progress"><i id="lprog" style="width:0%"></i></div><span class="combo" id="lcombo"></span><span class="stat heart" id="lhearts"></span></div><div class="lbody" id="lbody"></div><div class="lft" id="lft"></div>`;
+  $("#lx").onclick = quitAsk;
+  if (LS.mode === "blitz") LS.timer = setInterval(() => { const s = Math.max(0, Math.ceil((LS.end - Date.now()) / 1000)); $("#lcombo").textContent = `${s}s · ${LS.correct} right`; $("#lprog").style.width = (100 - s / 60 * 100) + "%"; if (s <= 0) { clearInterval(LS.timer); finish(); } }, 250);
+  showEx();
+}
+function quitAsk() {
+  if (!LS || LS.finished) return closeLesson();
+  modal(`<h2>Quit this ${LS.mode === "lesson" ? "lesson" : "session"}?</h2><p class="muted">Your progress in it will be lost${LS.mode === "lesson" ? ", but hearts you've lost stay lost" : ""}.</p><div class="acts"><button class="btn" data-close>Keep learning</button><button class="btn ghost" id="q2" style="color:var(--bad)">Quit</button></div>`, (m) => $("#q2", m).onclick = () => { closeModal(); closeLesson(); });
+}
+function closeLesson() { if (LS && LS.timer) clearInterval(LS.timer); micStop(); try { speechSynthesis.cancel(); } catch (e) {} LS = null; $("#lesson").hidden = true; $("#lesson").innerHTML = ""; document.body.style.overflow = ""; render(); }
+function hud() {
+  if (LS.mode !== "blitz") { $("#lprog").style.width = (LS.done / LS.total * 100) + "%"; $("#lcombo").textContent = LS.combo >= 3 ? `${LS.combo} in a row!` : ""; }
+  $("#lhearts").innerHTML = LS.mode === "lesson" && !S.set.relaxed ? `${icf("heart")}${S.hearts}` : "";
+}
+let API = null;
+function showEx() {
+  hud();
+  while (LS.q[LS.i] && ((LS.skipSpeak && LS.q[LS.i].t === "speak") || (LS.skipListen && /listen/.test(LS.q[LS.i].t)))) { LS.i++; LS.done++; }
+  const E = LS.q[LS.i]; if (!E) return finish();
+  const body = $("#lbody"); body.innerHTML = `<div class="ex-in" id="exin"></div>`; body.scrollTop = 0;
+  API = { E, ready: false, check: null, setReady(r) { this.ready = r; const b = $("#chk"); if (b) b.disabled = !r; } };
+  const foot = $("#lft"); foot.className = "lft";
+  const skip = E.t === "speak" ? `<button class="btn ghost" id="skp">Can't speak now</button>` : /listen/.test(E.t) ? `<button class="btn ghost" id="skp">Can't listen now</button>` : E.t === "intro" ? "" : `<span></span>`;
+  foot.innerHTML = `${skip}<button class="btn" id="chk" disabled>${E.t === "intro" ? "Got it" : "Check"}</button>`;
+  const sk = $("#skp"); if (sk) sk.onclick = () => { if (E.t === "speak") LS.skipSpeak = true; else LS.skipListen = true; toast(E.t === "speak" ? "Speaking exercises skipped for this session." : "Listening exercises skipped for this session."); LS.i++; LS.done++; showEx(); };
+  $("#chk").onclick = () => doCheck();
+  RENDER[E.t]($("#exin"), E, API);
+  if (E.t === "speak") $("#chk").style.display = "none";
+}
+function doCheck(forced) {
+  if (!API || (!API.ready && !forced)) return;
+  const E = API.E; const r = forced || API.check(); API.check = null; API.ready = false;
+  if (E.t === "intro") { LS.i++; LS.done++; srsMark(E.key, true); return showEx(); }
+  LS.answered = true; S.st.answered++;
+  const foot = $("#lft");
+  if (r.ok) {
+    LS.correct++; LS.combo++; LS.comboMax = Math.max(LS.comboMax, LS.combo); S.st.correct++; sfx("ok");
+    if (/listen/.test(E.t)) S.st.listened++; if (E.t === "speak") S.st.spoken++;
+    (E.keys || [E.key]).forEach(k => srsMark(k, true)); LS.done++;
+  } else {
+    LS.wrong++; LS.combo = 0; sfx("bad");
+    (r.badKeys || [E.key]).forEach(k => { srsMark(k, false); LS.miss.push(k); });
+    if (LS.mode === "lesson" && !r.noPenalty) loseHeart();
+    if ((LS.mode === "lesson" || LS.mode === "practice") && !LS.retried.has(LS.i)) { LS.retried.add(LS.q.length); LS.q.push(rebuild(E)); }
+    else LS.done++;
+  }
+  S.st.comboMax = Math.max(S.st.comboMax, LS.comboMax); hud();
+  const good = ["Richtig!", "Super!", "Sehr gut!", "Genau!", "Perfekt!", "Klasse!"];
+  foot.className = "lft " + (r.ok ? "ok" : "bad");
+  foot.innerHTML = `<div class="fb"><span class="ic" style="background:${r.ok ? "var(--ok)" : "var(--bad)"}">${ic(r.ok ? "check" : "x")}</span><div><b>${r.ok ? (r.note ? "Correct, almost!" : pick(good, 1)[0]) : "Not quite."}</b>${r.ok && r.note ? `<div class="sol">${esc(r.note)}</div>` : ""}${!r.ok && r.sol ? `<div class="sol">Correct answer: <b>${esc(r.sol)}</b></div>` : ""}${r.extra ? `<div class="sol muted">${esc(r.extra)}</div>` : ""}</div></div>
+  ${r.audio ? `<button class="spk" data-say="${esc(r.audio)}" aria-label="Play again">${ic("spk")}</button>` : ""}<button class="btn ${r.ok ? "ok" : "bad"}" id="cont">Continue</button>`;
+  if (r.audio && E.t !== "speak") say(r.audio);
+  $("#cont").onclick = next; $("#cont").focus();
+  save();
+}
+function rebuild(E) { const n = Object.assign({}, E); if (E.opts) n.opts = shuffle(E.opts); if (E.tiles) n.tiles = shuffle(E.tiles); return n; }
+function next() {
+  if (!LS) return;
+  LS.i++;
+  if (LS.mode === "lesson" && !S.set.relaxed && S.hearts <= 0) { closeLesson(); outOfHearts(); return; }
+  if (LS.mode === "blitz" && Date.now() >= LS.end) return finish();
+  showEx();
+}
+document.addEventListener("keydown", (e) => {
+  if (!LS || $("#lesson").hidden || !$("#modal").hidden) return;
+  if (e.key === "Enter") { const c = $("#cont"); if (c) { e.preventDefault(); c.click(); return; } const k = $("#chk"); if (k && !k.disabled && k.style.display !== "none" && !e.target.closest(".tile2,.opt")) { e.preventDefault(); k.click(); } }
+  if (/^[1-4]$/.test(e.key) && e.target.tagName !== "INPUT") { const o = $$("#exin .opts .opt")[+e.key - 1]; if (o && !$("#cont")) o.click(); }
+});
+
+/* ================= finishing ================= */
+function finish() {
+  if (!LS || LS.finished) return; LS.finished = true; if (LS.timer) clearInterval(LS.timer);
+  const n = LS.correct + LS.wrong; const acc = n ? Math.round(LS.correct / n * 100) : 100;
+  const graded = LS.mode === "boss" || LS.mode === "exam";
+  const firstTry = graded ? acc : Math.round((LS.total - Math.min(LS.total, LS.wrong)) / LS.total * 100);
+  const need = LS.mode === "exam" ? 75 : 80; const pass = !graded || acc >= need;
+  let xp = LS.mode === "blitz" ? LS.correct : LS.mode === "practice" ? 8 + Math.round(LS.correct / 2) : LS.mode === "exam" ? (pass ? 50 : 10) : LS.mode === "boss" ? (pass ? 25 : 8) : 10 + Math.round(LS.correct / 2);
+  const perfect = LS.wrong === 0 && n > 3; if (perfect && LS.mode !== "blitz") xp += 5;
+  const wasDone = LS.id && isDone(LS.id);
+  if (LS.id && pass) { const d = S.done[LS.id] || { n: 0, best: 0 }; d.n++; d.best = Math.max(d.best, firstTry); S.done[LS.id] = d; }
+  if (LS.id && !pass) { const d = S.done[LS.id]; if (d) { d.n++; } }
+  if (LS.id && wasDone) xp = Math.ceil(xp * 0.6);
+  addXP(xp); S.st.lessons += LS.mode === "lesson" || graded ? 1 : 0; if (perfect) S.st.perfect++;
+  let heartBack = false;
+  if (LS.mode === "practice" || LS.mode === "blitz") { S.st.reviews++; if (S.hearts < 5) { S.hearts++; heartBack = true; if (S.hearts >= 5) S.hts = 0; } }
+  if (LS.mode === "blitz") S.st.blitz = Math.max(S.st.blitz || 0, LS.correct);
+  const got = checkAch(); save();
+  const secs = Math.round((Date.now() - LS.t0) / 1000);
+  const title = LS.mode === "blitz" ? `${LS.correct} in 60 seconds!` : !pass ? "So close!" : graded ? (LS.mode === "exam" ? `${LS.L.lvl} exam passed!` : "Station complete!") : perfect ? "Perfect lesson!" : "Lesson complete!";
+  const sub = !pass ? `You scored ${acc}%. You need ${need}% to pass. Review the guide and your mistakes, then try again.` : LS.mode === "exam" ? `Herzlichen Glückwunsch! You've earned the ${LS.L.lvl} badge${LS.L.lvl === "A1" ? " and opened Line A2" : ". You've completed the course!"}.` : LS.mode === "boss" ? "The next station is now open." : LS.mode === "practice" || LS.mode === "blitz" ? (heartBack ? "You won back a heart." : "Strong memory comes from exactly this.") : "Weiter so! Keep the momentum going.";
+  $("#lprog").style.width = "100%"; $("#lcombo").textContent = "";
+  $("#lbody").innerHTML = `<div class="res"><span class="medal" style="width:96px;height:96px;margin:0 auto;border-radius:28px;background:${pass ? "var(--yel)" : "var(--card2)"};color:${pass ? "#10141b" : "var(--mut)"}">${ic(pass ? (graded ? "trophy" : "star") : "refresh")}</span><h1>${esc(title)}</h1><p class="muted">${sub}</p>
+  <div class="rt"><div><b style="color:var(--yel)">+${xp}</b><span>XP</span></div><div><b style="color:var(--ok)">${acc}%</b><span>Accuracy</span></div><div><b>${Math.floor(secs / 60)}:${pad(secs % 60)}</b><span>Time</span></div></div>
+  ${got.map(g => `<div class="panel achpop" style="text-align:left;margin-bottom:10px"><span class="medal" style="width:44px;height:44px;background:${g.c}">${ic(g.i)}</span><div><b>New badge: ${esc(g.t)}</b><div class="muted small">See it in your profile</div></div></div>`).join("")}
+  ${S.daily.xp >= S.goal && S.daily.xp - xp < S.goal ? `<div class="panel" style="margin-bottom:10px"><b>Daily goal reached!</b> ${S.streak}-day streak.</div>` : ""}</div>`;
+  const foot = $("#lft"); foot.className = "lft";
+  foot.innerHTML = `${LS.miss.length && (LS.mode === "lesson" || graded) ? `<button class="btn ghost" id="rvw">Review mistakes</button>` : `<span></span>`}<button class="btn ${pass ? "" : "ghost"}" id="cont2">${pass ? "Continue" : "Back to the map"}</button>`;
+  $("#cont2").onclick = closeLesson; $("#cont2").focus();
+  const rv = $("#rvw"); if (rv) rv.onclick = () => { closeLesson(); startPractice("mistakes"); };
+  sfx(pass ? "done" : "bad"); if (pass) confetti();
+}
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"); c.className = "conf"; document.body.appendChild(c);
+  const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext("2d");
+  const cols = ["#f2c14e", "#f4a261", "#e8704f", "#f6c49b", "#fff4e8"];
+  const P = Array.from({ length: 140 }, () => ({ x: W / 2 + (Math.random() - .5) * 120, y: H * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[rnd(5)], a: Math.random() * 6 }));
+  let f = 0; (function loop() { x.clearRect(0, 0, W, H); for (const p of P) { p.vy += .42; p.x += p.vx; p.y += p.vy; p.a += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); } if (++f < 140) requestAnimationFrame(loop); else c.remove(); })();
+}
+
+/* ================= boot ================= */
+fromHash(); render();
+setInterval(() => { if (!LS) { const h = S.hearts; tick(); if (S.hearts !== h) render(); } }, 60e3);
+(function connect() {
+  if (typeof claude === "undefined" || !claude || !claude.use) return;
+  claude.use("tts").then(t => { if (t) { VOICE.tts = t; if (VIEW === "profile") render(); } }).catch(() => {});
+  claude.use("dictation").then(d => {
+    if (!d) return; MIC.d = d; MIC.kind = "dictation";
+    try { d.onPartial(({ text }) => MIC.onPartial && MIC.onPartial(text)); d.onFinal(({ text }) => MIC.onFinal && MIC.onFinal(text)); d.onState(({ state, reason }) => { if (state === "idle" && MIC.onEnd) MIC.onEnd(reason); }); } catch (e) {}
+    if (!LS) render();
+  }).catch(() => {});
+  Promise.all([claude.use("db"), claude.use("user")]).then(async ([db, user]) => {
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const doc = db.doc(`data/users/${id}/progress`);
+    let val = null;
+    try { const snap = await doc.get(); val = snap && (typeof snap.data === "function" ? snap.data() : (snap.data !== undefined ? snap.data : snap)); } catch (e) {}
+    cloud = { set: (o) => doc.set(o) };
+    if (val && val.json && (val.ts || 0) > (S.ts || 0)) {
+      try { const R = JSON.parse(val.json); const set = Object.assign(fresh().set, R.set), st = Object.assign(fresh().st, R.st); S = Object.assign(fresh(), R, { set, st }); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+      if (!LS) render(); toast("Progress loaded from your Claude account.");
+    } else if (S.ts) { cloud.set({ json: JSON.stringify(S), ts: S.ts }).catch(() => {}); }
+    if (VIEW === "profile" && !LS) render();
+  }).catch(() => {});
+})();
+
+}
+</script>
+</body>
+</html>
